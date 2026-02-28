@@ -1,0 +1,207 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<!--Mostrar tabla con usuarios existentes-->
+
+<div class="container tab_forms">
+    <h3>Encuestas de {{nombre_usuario}}</h3>
+
+    <!-- Filtros -->
+    <div class="row mb-3">
+        <form class="w-100" id="filterForm" method="get" action="{{ url_for('asignaciones', id=id) }}">
+            <div class="row g-2 align-items-end">
+                <!-- Campo Nombre -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byForm" class="form-label mb-1">Buscar por encuesta:</label>
+                    <input type="text" class="form-control" id="byForm" name="byForm" placeholder="Nombre encuestador" value="{{ by_form }}">
+                </div>
+
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byStatus" class="form-label mb-1">Por estado actual::</label>
+                    <select class="form-control form-select" id="byStatus" name="byStatus">
+                        <option value="" {% if not by_status %}selected{% endif %}>Todas</option>
+                        <option value=0 {% if by_status == 0 %}selected{% endif %}>Desactivada</option>
+                        <option value=1 {% if by_status == 1 %}selected{% endif %}>Activada</option>
+                    </select>
+                </div>
+
+                <!-- Botón Buscar -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <button type="submit" class="btn btn-primary w-100 mt-3" id="filter_button">Buscar</button>
+                </div>
+                <!-- Botón limpiar filtros -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <a href="{{ url_for('asignaciones', id=id_encuesta) }}" class="btn btn-outline-secondary w-100 mt-3">Limpiar filtros</a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="row">
+        <table class="table">
+            {%if encuestas%}
+            <thead>
+                <tr>
+                <th scope="col">#Asignacion</th>
+                <th scope="col">Titulo encuesta</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+    
+                {%for encuesta in encuestas%}
+                
+                <tr>
+                    <td scope="row">{{encuesta[0]}}</td>
+                    <td class="form_description" scope="row">{{encuesta[2]}}</td>
+                    <td scope="row">{{encuesta[3]}}</td>
+                    <td scope="row">
+                        {%if encuesta[4] == 0%}
+                        Desactivada
+                        {%endif%}
+                        {%if encuesta[4] == 1%}
+                        Activa
+                        {%endif%}
+                    </td>
+                    <td>
+                        <a role="button" class="btn btn-sm btn-outline-primary" href="{{url_for('especific_forms', id=encuesta[1])}}">
+                            Ver respuestas
+                        </a>
+    
+                        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDelete{{encuesta[0]}}" id="btn-delete{{encuesta[0]}}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+
+                <!---- Modal eliminar ---->
+                <div class="modal fade" id="modalDelete{{encuesta[0]}}" tabindex="-1" aria-labelledby="ModalDelete" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="titleDelete{{encuesta[0]}}">{{nombre_usuario}} - Eliminar asignacion</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <h5>
+                                    Estas seguro? Realizar esta acción no se puede deshacer y eliminara la asignacion del usuario {{nombre_usuario}} sobre la encuesta {{encuesta[2]}}, y las encuestas que se hayan realizado en esta asignación
+                                </h5>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <a type="button" class="btn btn-danger" href="{{url_for('delete_asignation', id=encuesta[0])}}">Confirmar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+
+                {%endfor%}
+
+                {%with messages = get_flashed_messages()  %}
+                                <br/>
+                    {% if messages%}
+                        {% for message in messages %}
+                            <div class = "alert alert-warning alert-dismissible" role="alert">
+                                <strong>{{ message }}</strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            </div>
+
+                        {% endfor %}
+                    {% endif %}
+
+                {% endwith %}
+    
+                {%else%}
+                <tr>
+                    <td colspan="6" class="text-center">No tiene historial de asignaciones aún</td>
+                </tr>
+    
+            {%endif%}
+    
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación compacta -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% set total_pages = ((total - 1) // per_page) + 1 %}
+                    {% set delta = 2 %}
+                    {% set left = page - delta %}
+                    {% set right = page + delta %}
+
+                    {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('asignaciones', id=id, page=page-1, byForm=by_form, byStatus=by_status) }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if left > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('asignaciones', id=id, page=1, byForm=by_form, byStatus=by_status) }}">1</a>
+                        </li>
+                        {% if left > 2 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endif %}
+
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p >= left and p <= right %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('asignaciones', id=id, page=p, byForm=by_form, byStatus=by_status) }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if right < total_pages %}
+                        {% if right < total_pages - 1 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('asignaciones', id=id, page=total_pages, byForm=by_form, byStatus=by_status) }}">{{ total_pages }}</a>
+                        </li>
+                    {% endif %}
+
+                    {% if page < total_pages %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('asignaciones', id=id, page=page+1, byForm=by_form, byStatus=by_status) }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+
+
+    <div class="container center_button">
+        <a class="btn btn-primary" href="{{url_for('create_form')}}" role="button">
+            Crear encuesta
+        </a>
+        <a class="btn btn-warning" href="{{url_for('encuestadores')}}" role="button">
+            Volver a encuestadores
+        </a>
+    </div>
+    
+</div>
+
+
+
+{%endblock%}

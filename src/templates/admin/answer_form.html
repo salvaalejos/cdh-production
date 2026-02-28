@@ -1,0 +1,261 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<div class="container register_form">
+    <div class="row">
+        <div class="col">
+            <form class="addform" method="POST" id="main_form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h1>Respuesta encuesta: </h1>
+                
+                <div class="row cont-info shadow-lg">
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="titulo" class="form-label">Titulo de la encuesta</label>
+                        <input type="text" class="form-control required" id="titulo" name="titulo" value="{{encuesta[1]}}" disabled>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" name="descripcion" value="{{encuesta[2]}}" disabled>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="mujeres" class="form-label">Genero</label>
+                        <input type="text" class="form-control required" id="mujeres" name="mujeres" value="{{encuestado[4]}}" disabled>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="mujeres" class="form-label">Escolaridad</label>
+                        <input type="text" class="form-control required" id="mujeres" name="mujeres" value="{{encuestado[5]}}" disabled>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="hombres" class="form-label">Edad</label>
+                        <input type="number" class="form-control required" id="hombres" name="hombres" value="{{encuestado[3]}}" disabled>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="comunidad" class="form-label">Comunidad</label>
+                        <input type="text" class="form-control required" id="comunidad" name="comunidad" value="{{encuesta[5]}}" disabled>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Audio:</h5>
+                                {% if encuestado[9] != '0' %}
+                                <audio id="audio" controls>
+                                    <source src="data:audio/mp4;base64,{{encuestado[9]}}" type="audio/mpeg">
+                                    Tu navegador no soporta la etiqueta de audio.
+                                </audio>
+                                {%else%}
+                                <p>No se encontró audio</p>
+                                {%endif%}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Imagen</h5>
+                                {% if encuestado[8] != '0' %}
+                                <div class="row shadow-lg">
+                                    <div class="col-6">
+                                        <img src="data:image/jpeg;base64,{{encuestado[8]}}" alt="Imagen" class="img-fluid img-thumbnail rounded img_encuestado">
+                                    </div>
+                                    <div class="col-6">
+                                        <a role="button" class="btn btn-outline-success btn-md" href="data:image/png;base64,{{encuestado[8]}}" download="encuestado{{encuestado[0]}}.jpeg">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                                            </svg>
+                                            Descargar imagen
+                                        </a>
+                                    </div>
+                                </div>
+                                {%else%}
+                                <p>No se halló imagen</p>
+                                {%endif%}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="map" class="col-sm-12 col-md-12"></div>
+
+                    <script>
+                        // Obtener coordenadas del encuestado (convertir a número)
+                        var latitud = parseFloat('{{ encuestado[6] }}');  
+                        var longitud = parseFloat('{{ encuestado[7] }}'); 
+
+                        // Verificar si las coordenadas son válidas
+                        if (!isNaN(latitud) && !isNaN(longitud)) {
+                            // Inicializa el mapa
+                            var map = L.map('map').setView([latitud, longitud], 13);
+
+                            // Agregar capa de OpenStreetMap
+                            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                attribution: '© OpenStreetMap contributors'
+                            }).addTo(map);
+
+                            // Añadir marcador en la ubicación
+                            L.marker([latitud, longitud]).addTo(map)
+                                .bindPopup("Ubicacion de encuesta")
+                                .openPopup();
+                        } else {
+                            console.error("Coordenadas no válidas:", latitud, longitud);
+                        }
+                    </script>
+
+                </div>
+
+                <!-- SERA FOR -->
+                {%for pregunta in preguntas%}
+
+                <div id="contenedor-preguntas" class="shadow-lg cont-info">
+                    <div class="row cont-main"> <!-------->
+                        <div class="form-group col-sm-6 col-md-6">
+                            <label for="preguntaInput">Pregunta</label>
+                            <input type="question" class="form-control preguntas na" id="pregunta1" name="preguntas[]" value="{{pregunta[2]}}" disabled>
+                        </div>
+                        <div class="form-group col-sm-6 col-md-6">
+                            <label for="tipoPreguntaSelect">Tipo de pregunta</label>
+                            <select class="form-control tipoPreguntaSelect" id="tipoPreguntaSelect1" disabled>
+                                <option value="abierta" disabled {% if pregunta[3]|int == 1 %} selected {% endif %}>Abierta</option>
+                                <option value="unica" disabled {% if pregunta[3]|int == 2 %} selected {% endif %}  >Unica</option>
+                                <option value="casillas" disabled  {% if pregunta[3]|int == 3 %} selected {% endif %}>Multiple</option>
+                                <option value="matriz_unica" disabled {% if pregunta[3]|int == 4 %} selected {% endif %}>Matriz unica</option>
+                                <option value="matriz_multiple" disabled {% if pregunta[3]|int == 5 %} selected {% endif %}>Matriz multiple</option>
+                            </select>
+                        </div>
+                        <div class="contenedor-tipo-pregunta" id="1">
+                            {% if pregunta[3]|int == 1 %}
+                            {% for respuesta in respuestas %}
+                                {% if respuesta[1]|int == pregunta[0]|int %}
+                                <div>
+                                    <textarea class="form-control txt_area" disabled>{{respuesta[3]}}</textarea>
+                                </div>
+                                {%endif%}
+                            {%endfor%}
+                            {%endif%}
+
+                            {% if pregunta[3]|int == 2 %}
+                            {% for opcion in opciones %}
+
+                                {% if opcion[1]|int == pregunta[0]|int %}
+                                <div class="form-check cont-radio">
+                                    <input class="form-check-input" type="radio" id="opcion{{opcion[0]}}" disabled {% for respuesta in respuestas %}{% if respuesta[4] == opcion[0] %}checked{% endif %}{% endfor %}>
+                                    <label class="form-check-label" for="opcion{{opcion[0]}}">{{opcion[2]}}</label>
+                                </div>
+                                {%endif%}
+                            {%endfor%}
+                            {%endif%}
+
+                            {% if pregunta[3]|int == 3 %}
+                            {% for opcion in opciones %}
+                                {% if opcion[1]|int == pregunta[0]|int %}
+                                <div class="form-check cont-radio">
+                                    <input class="form-check-input" type="checkbox" id="opcion{{opcion[0]}}" disabled {% for respuesta in respuestas %}{% if respuesta[4] == opcion[0] %}checked{% endif %}{% endfor %}>
+                                    <label class="form-check-label" for="opcion{{opcion[0]}}">{{opcion[2]}}</label>
+                                </div>
+                                {%endif%}
+                            {%endfor%}
+                            {%endif%}
+
+                            {% if pregunta[3]|int == 4 %}
+                            <div class="table-responsive">
+                                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400 border-collapse table table-bordered">
+                                    <thead class="text-xs text-gray-700 uppercase create-survey-container dark:bg-gray-700 dark:text-gray-300">
+                                        <tr>
+                                            <th scope="col" class="p-3"></th>
+                                            {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                                <th scope="col" class="p-3 text-center">{{ subopcion[2] }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for opcion in opciones if opcion[1]|int == pregunta[0]|int %}
+                                            <tr class="create-survey-card dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                                <th scope="row" class="p-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">{{ opcion[2] }}</th>
+                                                {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                                    <td class="p-3 text-center">
+
+                                                        {% set ns = namespace(checked=false) %}
+                                                        {% for respuesta in respuestas %}
+                                                            {% if respuesta[1] is not none and respuesta[4] is not none and respuesta[5] is not none %}
+                                                                {% if respuesta[1]|int == pregunta[0]|int and
+                                                                      respuesta[4]|int == opcion[0]|int and
+                                                                      respuesta[5]|int == subopcion[0]|int %}
+                                                                    {% set ns.checked = true %}
+                                                                    <!-- Respuesta encontrada MU {{ respuesta }} -->
+                                                                    {% break %}
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                        <input type="radio" name="radio_{{ pregunta[0] }}_{{ opcion[0] }}" disabled class="form-check-input" {% if ns.checked %}checked{% endif %}>
+
+                                                    </td>
+                                                {% endfor %}
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% endif %}
+
+                            {% if pregunta[3]|int == 5 %}
+                            <div class="table-responsive">
+                                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400 border-collapse table table-bordered">
+                                    <thead class="text-xs text-gray-700 uppercase create-survey-container dark:bg-gray-700 dark:text-gray-300">
+                                        <tr>
+                                            <th scope="col" class="p-3"></th>
+                                            {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                                <th scope="col" class="p-3 text-center">{{ subopcion[2] }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for opcion in opciones if opcion[1]|int == pregunta[0]|int %}
+                                            <tr class="create-survey-card dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                                <th scope="row" class="p-3 font-medium text-gray-900 dark:text-white whitespace-nowrap">{{ opcion[2] }}</th>
+                                                {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                                    <td class="p-3 text-center">
+
+                                                        {% set ns = namespace(checked=false) %}
+                                                        {% for respuesta in respuestas %}
+                                                            {% if respuesta[1] is not none and respuesta[4] is not none and respuesta[5] is not none %}
+                                                                {% if respuesta[1]|int == pregunta[0]|int and
+                                                                      respuesta[4]|int == opcion[0]|int and
+                                                                      respuesta[5]|int == subopcion[0]|int %}
+                                                                    {% set ns.checked = true %}
+                                                                    <!-- Respuesta encontrada MM {{ respuesta }} -->
+                                                                    {% break %}
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                        <input type="checkbox" name="check_{{ pregunta[0] }}_{{ opcion[0] }}_{{ subopcion[0] }}" disabled class="form-check-input" {% if ns.checked %}checked{% endif %}>
+
+                                                    </td>
+                                                {% endfor %}
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+
+                {%endfor%}
+                <div class="row shadow-lg">
+                    
+                    <div class="col-6">
+                        <a role="button" class="btn btn-primary btn-lg" href="{{url_for('forms')}}">Volver a encuestas</a>
+                    </div>
+                
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{%endblock%}

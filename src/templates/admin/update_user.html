@@ -1,0 +1,152 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">
+        <span class="text-muted fw-light">Modificar usuarios /</span> {{usuario[1]}}
+    </h4>
+
+    <div class="row">
+        <div class="col-md-12">
+            <ul class="nav nav-pills flex-column flex-md-row mb-3">
+                <li class="nav-item">
+                    <a class="nav-link active" href="javascript:void(0);"><i class="bx bx-user me-1"></i> {{usuario[1]}}
+                    </a>
+                </li>
+            </ul>
+            <div class="card mb-4">
+                <h5 class="card-header">Detalles del perfil | {{usuario[3]}}</h5>
+                <!-- Account -->
+                
+                <hr class="my-0" />
+                <div class="card-body">
+                    <form id="formAccountSettings" method="POST" action="/modify_user/{{usuario[0]}}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="current_id" value="{{ usuario[0] }}" />
+                        <div class="row">
+                            
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="exampleInputPassword1">Nombre</label>
+                                <input type="name" class="form-control" id="name" name="name" value="{{usuario[3]}}">
+                            </div>
+                            
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="exampleInputUser1">Usuario</label>
+                                <input type="username" class="form-control" id="username" name="username" value="{{usuario[1]}}">
+                            </div>
+                            
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="exampleInputPassword1">Nueva contraseña</label>
+                                <input type="password" class="form-control" id="password1" name="password1" placeholder="Password">
+                            </div>
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="exampleInputPassword1">Repite tu contraseña</label>
+                                <input type="password" class="form-control" id="password2" name="password2" placeholder="Repeat password">
+                            </div>
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="exampleFormControlSelect1">Tipo de usuario</label>
+                                <select class="form-control form-select" id="user_type" name="user_type">
+                                    <option value="2" {% if usuario[4] == 2 %}selected{% endif %}>Invitado temporal</option>
+                                    <option value="3" {% if usuario[4] == 3 %}selected{% endif %}>Encuestador</option>
+                                </select>
+                            </div>
+                            {%if usuario[7] != 'None' %}
+                            <div class="col form-group col-sm-6 col-md-6">
+                                <label for="exampleFormControlSelect1">Fecha de nacimiento<span class="text-danger">*</span></label>
+                                <input type="date" name="birthday" id="birthday_picker" class="form-control" value="{{usuario[7]}}" required>
+                            </div>
+                            {%else%}
+                            <div class="col form-group col-sm-6 col-md-6">
+                                <label for="exampleFormControlSelect1">Fecha de nacimiento<span class="text-danger">*</span></label>
+                                <input type="date" name="birthday" id="birthday_picker" class="form-control" required>
+                            </div>
+                            {%endif%}
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="subir_fotoF">Ingresar INE frente</label><br>
+                                <input type="file" class="form-control-file options_imgs form-control" id="subir_fotoF" name="ineF" accept="image/*">
+                            </div>
+                            <div class="form-group col-sm-6 col-md-6">
+                                <label for="subir_fotoT">Ingresar INE trasera</label><br>
+                                <input type="file" class="form-control-file options_imgs form-control" id="subir_fotoT" name="ineT" accept="image/*">
+                            </div>
+
+                            {%with messages = get_flashed_messages() %}
+                            <br />
+                            {% if messages%} {% for message in messages %}
+                            <div class="alert alert-primary alert-dismissible" role="alert">
+                                <strong>{{ message }}</strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                    aria-label="Cerrar"></button>
+                            </div>
+
+                            {% endfor %} {% endif %} {% endwith %}
+                        </div>
+                            
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-primary me-2">
+                                Guardar cambios
+                            </button>
+                            <a class="btn btn-secondary" href="{{url_for('modify_user')}}" role="button">
+                                Volver
+                            </a>
+                            <button type="button" id="download-images" class="btn btn-outline-primary">
+                                <span class="me-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                                    <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                                </svg></span>
+                                Descargar INE
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <script>
+                    document.getElementById("download-images").addEventListener("click", function(event) {
+                        event.preventDefault();
+                    
+                        // Obtener los valores generados en la plantilla
+                        var ineF = "{{ usuario[5] if usuario[5] else '' }}";
+                        var ineT = "{{ usuario[6] if usuario[6] else '' }}";
+
+                    
+                        // Verificar y descargar las imágenes solo si los valores no están vacíos
+                        if (ineF) {
+                            verificarYDescargar("{{ url_for('static', filename='img/ines/') }}" + ineF, ineF);
+                        }
+                    
+                        if (ineT) {
+                            verificarYDescargar("{{ url_for('static', filename='img/ines/') }}" + ineT, ineT);
+                        }
+                    
+                        function verificarYDescargar(url, filename) {
+                            fetch(url, { method: 'HEAD' })
+                                .then(response => {
+                                    if (response.ok) {
+                                        var link = document.createElement('a');
+                                        link.href = url;
+                                        link.download = filename;
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                    } else {
+                                        console.log("Imagen no encontrada:", filename);
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error("Error al verificar la imagen:", error);
+                                });
+                        }
+                    });
+                    
+                    
+                </script>
+            </div>
+        </div>
+    </div>
+</div>
+
+{%endblock%}

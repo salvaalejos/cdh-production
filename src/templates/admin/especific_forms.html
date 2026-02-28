@@ -1,0 +1,228 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<!--Mostrar tabla con encuestas realizadas-->
+
+<div class="container tab_forms">
+
+    <div class="row mb-2">
+        <h4>Encuesta: "{{nombre_encuesta}}"</h4>
+
+        <div id="map" style="height: 200px; width:350px; margin: auto" class="row"></div>
+        <script>
+            var coordenadas = {{ coordenadas | tojson }};
+            
+            if (coordenadas.length > 0) {
+                var map = L.map('map').setView(coordenadas[0], 13);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                var group = L.featureGroup();
+
+                coordenadas.forEach(function(coord, index) {
+                    var marker = L.marker(coord)
+                        .bindPopup("Punto #" + (index + 1));
+                    marker.addTo(group);
+                });
+
+                group.addTo(map);
+                map.fitBounds(group.getBounds());
+            } else {
+                console.error("No hay coordenadas para mostrar.");
+            }
+        </script>
+    </div>
+
+    <!-- Filtros -->
+    <div class="row mb-3">
+        <form class="w-100" id="filterForm" method="get" action="{{ url_for('especific_forms', id=id_encuesta) }}">
+            <div class="row g-2 align-items-end">
+                <!-- Campo Nombre -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byName" class="form-label mb-1">Buscar por encuestador:</label>
+                    <input type="text" class="form-control" id="byName" name="byName" placeholder="Nombre encuestador" value="{{ by_name }}">
+                </div>
+
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byAge" class="form-label mb-1">Buscar por edad:</label>
+                    <input type="number" class="form-control" id="byAge" name="byAge" placeholder="Edad" value="{{ by_age }}">
+                </div>
+
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byGender" class="form-label mb-1">Genero:</label>
+                    <select class="form-control form-select" id="byGender" name="byGender">
+                        <option value="" {% if not by_gender %}selected{% endif %}>Todos</option>
+                        <option value="Hombre" {% if by_gender == 'Hombre' %}selected{% endif %}>Hombre</option>
+                        <option value="Mujer" {% if by_gender == 'Mujer' %}selected{% endif %}>Mujer</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="bySchooling" class="form-label mb-1">Escolaridad:</label>
+                    <select class="form-control form-select" id="bySchooling" name="bySchooling">
+                        <option value="" {% if not by_schooling %}selected{% endif %}>Todos</option>
+                        <option value="Sin estudios" {% if by_schooling == 'Sin estudios' %}selected{% endif %}>Sin estudios</option>
+                        <option value="Basico" {% if by_schooling == 'Basico' %}selected{% endif %}>Basico</option>
+                        <option value="Licenciatura" {% if by_schooling == 'Licenciatura' %}selected{% endif %}>Licenciatura</option>
+                        <option value="Posgrado" {% if by_schooling == 'Posgrado' %}selected{% endif %}>Posgrado</option>
+                    </select>
+                </div>
+
+                <!-- Botón Buscar -->
+                <div class="col-md-6 col-12 form-group mb-0">
+                    <button type="submit" class="btn btn-primary w-100 mt-3" id="filter_button">Buscar</button>
+                </div>
+                <!-- Botón limpiar filtros -->
+                <div class="col-md-6 col-12 form-group mb-0">
+                    <a href="{{ url_for('especific_forms', id=id_encuesta) }}" class="btn btn-outline-secondary w-100 mt-3">Limpiar filtros</a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="row mt-1">
+        
+
+        <table class="table">
+            {%if encuestas%}
+            <thead>
+                <tr>
+                <th scope="col">#id_encuestado</th>
+                <th scope="col">Encuestador</th>
+                <th scope="col">Edad</th>
+                <th scope="col">Genero</th>
+                <th scope="col">Escolaridad</th>
+                <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {%for encuesta in encuestas%}
+                <tr>
+                    <td scope="row">{{encuesta[1]}}</td>
+                    <td>{{encuesta[0]}}</td>
+                    <td>{{encuesta[4]}}</td>
+                    <td>{{encuesta[5]}}</td>
+                    <td>{{encuesta[6]}}</td>
+                    <td>
+                        <a role="button" class="btn btn-sm btn-outline-primary" href="{{url_for('answer_form', id=encuesta[1])}}">
+                            Ver respuestas
+                        </a>
+                        <a role="button" class="btn btn-sm btn-outline-danger" href="{{url_for('delete_form', id=encuesta[0])}}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                            </svg>
+                        </a>
+                    </td>
+                </tr>
+                {%endfor%}
+                {%with messages = get_flashed_messages() %}
+                    <br/>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-warning alert-dismissible" role="alert">
+                                <strong>{{ message }}</strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            {%else%}
+            <br>
+            <tr>
+                <td colspan="6" class="text-center">No se han recogido encuestas de "{{nombre_encuesta}}"</td>
+            </tr>
+            {%endif%}
+        </tbody>
+    </table>
+</div>
+
+<!-- Paginación compacta -->
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% set total_pages = ((total - 1) // per_page) + 1 %}
+                {% set delta = 2 %}
+                {% set left = page - delta %}
+                {% set right = page + delta %}
+
+                {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('especific_forms', id=id_encuesta, page=page-1, byName=by_name, byAge=by_age, byGender=by_gender, bySchooling=by_schooling) }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% if left > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('especific_forms', id=id_encuesta, page=1, byName=by_name, byAge=by_age, byGender=by_gender, bySchooling=by_schooling) }}">1</a>
+                    </li>
+                    {% if left > 2 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endif %}
+
+                {% for p in range(1, total_pages + 1) %}
+                    {% if p >= left and p <= right %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('especific_forms', id=id_encuesta, page=p, byName=by_name, byAge=by_age, byGender=by_gender, bySchooling=by_schooling) }}">{{ p }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if right < total_pages %}
+                    {% if right < total_pages - 1 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('especific_forms', id=id_encuesta, page=total_pages, byName=by_name, byAge=by_age, byGender=by_gender, bySchooling=by_schooling) }}">{{ total_pages }}</a>
+                    </li>
+                {% endif %}
+
+                {% if page < total_pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('especific_forms', id=id_encuesta, page=page+1, byName=by_name, byAge=by_age, byGender=by_gender, bySchooling=by_schooling) }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+
+
+<div class="row"></div>
+
+<div class="row">
+    {%if encuestas%}
+        <div class="col-4">
+            <a role="button" class="btn btn-primary btn-lg" href="{{url_for('create_form')}}">Crear encuesta</a>
+        </div>
+        <div class="col-4">
+            <a role="button" class="btn btn-success btn-lg" href="{{url_for('excel', id=id_encuesta)}}">Descargar excel</a>
+        </div>
+        <div class="col-4">
+            <a role="button" class="btn btn-secondary btn-lg" href="{{url_for('forms')}}">Volver a encuestas</a>
+        </div>
+    {%else%}
+        <div class="col-6">
+            <a role="button" class="btn btn-primary btn-lg" href="{{url_for('create_form')}}">Crear encuesta</a>
+        </div>
+        <div class="col-6">
+            <a role="button" class="btn btn-secondary btn-lg" href="{{url_for('forms')}}">Volver a encuestas</a>
+        </div>
+    {%endif%}
+</div>
+
+
+
+{%endblock%}

@@ -1,0 +1,237 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<div class="container mt-3">
+    <h1 class="text-center mb-3">Encuestas</h1>
+
+    <!-- Filtros -->
+    <div class="row mb-3">
+        <form class="w-100" id="filterForm" method="get" action="{{ url_for('forms') }}">
+            <div class="row g-2 align-items-end">
+                <!-- Campo Título -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byTitle" class="form-label mb-1">Buscar por título:</label>
+                    <input type="text" class="form-control" id="byTitle" name="byTitle" placeholder="Buscar titulo" value="{{ by_title }}">
+                </div>
+
+                <!-- Campo Fecha Inicio -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byDateStart" class="mb-1">Desde</label>
+                    <input type="date" class="form-control" id="byDateStart" name="byDateStart" value="{{ by_start }}">
+                </div>
+
+                <!-- Campo Fecha Fin -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byDateEnd" class="mb-1">Hasta</label>
+                    <input type="date" class="form-control" id="byDateEnd" name="byDateEnd" value="{{ by_end or today }}">
+                </div>
+
+                <!-- Botón Buscar -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <button type="submit" class="btn btn-primary w-100 mt-3" id="filter_button">Buscar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+    <!-- Tabla -->
+    <div class="row">
+        <div class="col-12">
+            <table class="table table-striped table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">#id_encuesta</th>
+                        <th scope="col">Titulo</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Fecha de creación</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableForms">
+                    {%if encuestas%}
+                    {%for encuesta in encuestas%}
+                    <tr>
+                        <td scope="row">{{encuesta[0]}}</td>
+                        <td><a href="{{url_for('especific_forms', id=encuesta[0])}}">{{encuesta[1]}}</a></td>
+                        <td class="form_description">{{encuesta[2]}}</td>
+                        <td>{{encuesta[3]}}</td>
+                        <td>
+                            {%if encuesta[6]|int == 0%}
+                            Desactivada
+                            {%endif%}
+                            {%if encuesta[6]|int == 1%}
+                            Activa
+                            {%endif%}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" id="btn-edit{{encuesta[0]}}" data-bs-toggle="modal" data-bs-target="#modal{{encuesta[0]}}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
+                                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                                </svg>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDelete{{encuesta[0]}}" id="btn-delete{{encuesta[0]}}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Modal Editar -->
+                    <div class="modal fade" id="modal{{encuesta[0]}}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h1 class="modal-title fs-5" id="exampleModalLabel{{encuesta[0]}}">{{encuesta[2]}}</h1>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form action="/edit_form/{{encuesta[0]}}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" >
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-12">
+                                                <label for="titulo{{encuesta[0]}}" class="form-label">Título</label>
+                                                <input type="text" class="form-control" id="titulo{{encuesta[0]}}" name="titulo" value="{{encuesta[1]}}">
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label for="descripcion{{encuesta[0]}}" class="form-label">Descripción</label>
+                                                <input type="text" class="form-control" id="descripcion{{encuesta[0]}}" name="descripcion" value="{{encuesta[2]}}">
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label for="status{{encuesta[0]}}" class="form-label">Estado</label>
+                                                <select class="form-select" id="status{{encuesta[0]}}" name="status">
+                                                    <option value="0" {% if encuesta[6] == 0 %}selected{% endif %}>Desactivada</option>
+                                                    <option value="1" {% if encuesta[6] == 1 %}selected{% endif %}>Activa</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <p class="text-danger mb-0">* Aviso, si desactiva una encuesta en curso, los encuestadores asignados no podrán seguir contestando</p>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Eliminar -->
+                    <div class="modal fade" id="modalDelete{{encuesta[0]}}" tabindex="-1" aria-labelledby="ModalDelete" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5" id="titleDelete{{encuesta[0]}}">Eliminar - {{encuesta[1]}}</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-0">
+                                        Realizar esta acción no se puede deshacer y eliminará la encuesta "{{encuesta[1]}}", sus asignaciones y las respuestas asociadas.
+                                    </p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <a type="button" class="btn btn-danger" href="{{url_for('delete_form', id=encuesta[0])}}">Confirmar</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {%endfor%}
+
+                    {%with messages = get_flashed_messages() %}
+                    {% if messages%}
+                        {% for message in messages %}
+                            <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+                                <strong>{{ message }}</strong>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    {%else%}
+                    <tr>
+                        <td colspan="6" class="text-center">No hay encuestas registradas</td>
+                    </tr>
+                    {%endif%}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Paginación -->
+    <div class="row mt-3" id="paginacion"></div>
+    {% if encuestas %}
+        <div class="col text-center">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% set total_pages = (total // per_page) + (1 if total % per_page > 0 else 0) %}
+                    {% set delta = 2 %}
+                    {% set left = page - delta %}
+                    {% set right = page + delta %}
+
+                    {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('forms', page=page-1, byTitle=by_title, byDateStart=by_start, byDateEnd=by_end) }}">Anterior</a>
+                        </li>
+                    {% endif %}
+
+                    {% if left > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('forms', page=1, byTitle=by_title, byDateStart=by_start, byDateEnd=by_end) }}">1</a>
+                        </li>
+                        {% if left > 2 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endif %}
+
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p >= left and p <= right %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('forms', page=p, byTitle=by_title, byDateStart=by_start, byDateEnd=by_end) }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if right < total_pages %}
+                        {% if right < total_pages - 1 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('forms', page=total_pages, byTitle=by_title, byDateStart=by_start, byDateEnd=by_end) }}">{{ total_pages }}</a>
+                        </li>
+                    {% endif %}
+
+                    {% if page < total_pages %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('forms', page=page+1, byTitle=by_title, byDateStart=by_start, byDateEnd=by_end) }}">Siguiente</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+
+
+    <!-- Botón Crear -->
+        <div class="row mt-2 mb-4">
+            <div class="col text-center">
+                <a role="button" class="btn btn-primary" href="{{url_for('create_form')}}">
+                    <i class="bi bi-plus-circle"></i> Crear nueva encuesta
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+
+
+</div>
+
+{%endblock%}

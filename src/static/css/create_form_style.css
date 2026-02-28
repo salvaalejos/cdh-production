@@ -1,0 +1,231 @@
+/* Fondo oscuro para el body, sin !important para permitir sobrescritura por otros CSS */
+body {
+    background-color: #0f172a; /* Gris oscuro para el fondo detrás de la navbar */
+    min-height: 100vh; /* Cubre toda la altura de la ventana */
+}
+
+/* Asegurar que el contenedor principal no tenga fondo blanco */
+.container {
+    background-color: #0f172a !important; /* Gris oscuro para el fondo del contenedor */
+    min-height: 100vh !important; /* Asegura que cubra toda la altura de la ventana */
+    padding: 1rem 1.5rem 2rem 1.5rem !important; /* Mantiene el padding original (p-4 sm:p-6 lg:p-8) */
+}
+
+/* Forzar tema oscuro ignorando prefers-color-scheme */
+:root {
+    color-scheme: dark !important;
+}
+
+/* Estilos para el formulario de creación de encuestas */
+.create-survey-container {
+    font-family: 'Inter', sans-serif !important;
+    background-color: #111827 !important; /* Fondo oscuro */
+    color: #e5e7eb !important; /* Texto claro */
+}
+
+.create-survey-card {
+    background-color: #1f2937 !important; /* Fondo oscuro para tarjetas */
+    border-radius: 1rem !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.create-survey-header {
+    border-bottom: 1px solid #374151 !important; /* Borde gris oscuro */
+    padding: 1.5rem !important;
+}
+
+.create-survey-title {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    color: #f9fafb !important; /* Título claro */
+}
+
+.create-survey-description {
+    color: #9ca3af !important; /* Gris claro */
+}
+
+/* Inputs y controles de formulario */
+.create-survey-input {
+    background-color: #374151 !important; /* Fondo oscuro */
+    border-color: #4b5563 !important; /* Borde gris oscuro */
+    border-radius: 0.5rem !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    color: #f3f4f6 !important; /* Texto claro */
+}
+
+.create-survey-input:focus {
+    border-color: #6366f1 !important; /* Borde indigo al enfocar */
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+    outline: none !important;
+}
+
+/* Tarjetas de preguntas */
+.pregunta-card {
+    background-color: rgba(55, 65, 81, 0.5) !important; /* Fondo oscuro semi-transparente */
+    border: 1px solid #374151 !important; /* Borde gris oscuro */
+    border-radius: 0.75rem !important;
+    padding: 1.25rem !important;
+    margin-bottom: 1.5rem !important;
+}
+
+/* Estilos para el textarea de la pregunta */
+.pregunta-textarea {
+    width: 100% !important; /* Ocupa todo el ancho disponible */
+    max-width: 800px !important; /* Ancho más grande */
+    min-height: 2.5rem !important; /* Altura similar a create-survey-input */
+    padding: 0.5rem !important; /* Padding como create-survey-input */
+    border: none !important; /* Sin borde en estado normal */
+    background-color: #374151 !important; /* Fondo oscuro como create-survey-input */
+    color: #f3f4f6 !important; /* Texto claro */
+    font-size: 1.125rem !important; /* text-lg */
+    font-weight: 600 !important; /* font-semibold */
+    white-space: pre-wrap !important; /* Permite saltos de línea */
+    overflow-wrap: break-word !important; /* Rompe palabras largas */
+    line-height: 1.5 !important; /* Legibilidad */
+    overflow-y: hidden !important; /* Elimina barra vertical */
+    border-radius: 0.5rem !important; /* Igual que create-survey-input */
+    resize: none !important; /* Desactiva redimensionamiento */
+    font-family: 'Inter', sans-serif !important; /* Misma fuente */
+}
+
+/* Estilo al enfocar, similar a create-survey-input */
+.pregunta-textarea:focus {
+    border: 1px solid #6366f1 !important; /* Borde indigo al enfocar */
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important; /* Sombra */
+    outline: none !important;
+}
+
+/* Placeholder */
+.pregunta-textarea::placeholder {
+    color: #9ca3af !important; /* Gris claro */
+    opacity: 0.7 !important;
+}
+
+/* Asegurar que el contenedor padre no restrinja el ancho */
+.pregunta-card .flex.items-center {
+    width: 100% !important;
+    max-width: none !important; /* Evita restricciones de ancho */
+}
+
+/* Botones */
+.create-survey-btn-primary {
+    background-color: #4f46e5 !important; /* Indigo */
+    color: white !important;
+    font-weight: 500 !important;
+    padding: 0.75rem 1.5rem !important;
+    border-radius: 0.5rem !important;
+    transition: all 0.2s !important;
+}
+
+.create-survey-btn-primary:hover {
+    background-color: #4338ca !important; /* Indigo más oscuro */
+    transform: scale(1.05) !important;
+}
+
+.create-survey-btn-success {
+    background-color: #10b981 !important; /* Verde */
+    color: white !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 2rem !important;
+    border-radius: 0.5rem !important;
+    transition: all 0.2s !important;
+}
+
+.create-survey-btn-success:hover {
+    background-color: #059669 !important; /* Verde más oscuro */
+    transform: scale(1.05) !important;
+}
+
+/* Animaciones */
+.pregunta-card-enter {
+    opacity: 0 !important;
+    transform: translateY(20px) !important;
+    transition: opacity 0.3s ease, transform 0.3s ease !important;
+}
+
+.pregunta-card-enter-active {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Ocultar flechas en inputs number */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+}
+
+input[type='number'] {
+    -moz-appearance: textfield !important;
+}
+
+/* Estilos específicos para la vista previa de matriz */
+.matriz-preview-table {
+    width: 100% !important;
+    font-size: 0.875rem !important;
+    text-align: left !important;
+    color: #f3f4f6 !important; /* Texto claro para toda la tabla */
+    border-collapse: collapse !important;
+}
+
+.matriz-preview-table thead {
+    font-size: 0.75rem !important;
+    color: #d1d5db !important; /* Gris claro para encabezados */
+    background-color: #374151 !important; /* Fondo oscuro */
+    text-transform: uppercase !important;
+}
+
+.matriz-preview-table thead th {
+    padding: 0.75rem !important;
+    color: #f9fafb !important; /* Texto claro para encabezados de columnas */
+}
+
+.matriz-preview-table tbody th {
+    padding: 0.75rem !important;
+    color: #f3f4f6 !important; /* Texto claro para filas (nombres de opciones) */
+    font-weight: 500 !important; /* Peso medio para distinguir de celdas */
+}
+
+.matriz-preview-table td {
+    background-color: #1f2937 !important; /* Fondo oscuro para celdas */
+    border-bottom: 1px solid #374151 !important; /* Borde gris oscuro */
+    color: #f3f4f6 !important; /* Texto claro para celdas */
+    padding: 0.75rem !important;
+}
+
+.matriz-preview-table tr:hover td {
+    background-color: #374151 !important; /* Fondo oscuro al hover */
+}
+
+/* Estilos para elementos generados dinámicamente por JavaScript */
+.opcion-item, .fila-item {
+    background-color: #1f2937 !important; /* Fondo oscuro para opciones y filas */
+    border: 1px solid #374151 !important; /* Borde gris oscuro */
+    border-radius: 0.5rem !important;
+    padding: 0.5rem !important;
+}
+
+.opcion-item input[type="text"],
+.fila-item input[type="text"] {
+    background-color: #374151 !important; /* Fondo oscuro para inputs */
+    color: #f3f4f6 !important; /* Texto claro */
+    border: none !important;
+    border-radius: 0.5rem !important;
+}
+
+.opcion-item input[type="text"]:focus,
+.fila-item input[type="text"]:focus {
+    border: 1px solid #6366f1 !important; /* Borde indigo al enfocar */
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+    outline: none !important;
+}
+
+.image-preview-wrapper {
+    background-color: transparent !important; /* Fondo transparente para el contenedor de vista previa */
+}
+
+.image-preview {
+    border: 1px solid #374151 !important; /* Borde gris oscuro */
+    border-radius: 0.5rem !important;
+}
+

@@ -1,0 +1,96 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<div class="container register_form">
+    <div class="row">
+        <div class="col">
+            <form class="form-signin needs-validation" action = "/register_user" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" >
+                <h1>Registrar usuario: </h1>
+                <div class="row justify-content-left align-items-center shadow-lg cont-info">
+
+                    <div class="col form-group col-sm-6 col-md-6">
+                        <label for="exampleInputPassword1">Nombre<span class="text-danger">*</span></label>
+                        <input type="name" class="form-control" id="name" name="name" placeholder="Name" required>
+                    </div>
+
+                    <div class="col form-group col-sm-6 col-md-6">
+                        <label for="exampleInputUser1">Usuario<span class="text-danger">*</span></label>
+                        <input type="username" class="form-control" id="username" name="username" placeholder="Username" required>
+                    </div>
+
+                    <div class="col form-group col-sm-6 col-md-6">
+                        <label for="exampleInputPassword1">Contraseña<span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password1" name="password1" placeholder="Password" required>
+                    </div>
+
+                    <div class="col form-group col-sm-6 col-md-6">
+                        <label for="exampleInputPassword1">Repite tu contraseña<span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password2" name="password2" placeholder="Repeat password" required>
+                    </div>
+
+                    <div class="col form-group col-sm-6 col-md-6">
+                        <label for="exampleFormControlSelect1">Tipo de usuario<span class="text-danger">*</span></label>
+                        <select class="form-control form-select" id="user_type" name="user_type" required>
+                        <option disabled selected>Selecciona una opción</option>
+                        <option value="2">Invitado temporal</option>
+                        <option value="3">Encuestador</option>
+                        </select>
+                    </div>
+
+                    <div class="col form-group col-sm-6 col-md-6">
+                        <label for="exampleFormControlSelect1">Fecha de nacimiento<span class="text-danger">*</span></label>
+                        <input type="date" name="birthday" id="birthday_picker" class="form-control" required>
+                    </div>
+
+                </div>
+                
+                <div class="form-group row justify-content-left align-items-center shadow-lg cont-info">
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="subir_fotoF">Ingresar INE frente</label><br>
+                        <input type="file" class="form-control-file options_imgs form-control" id="subir_fotoF" name="ineF" accept="image/*">
+                    </div>
+                    <div class="form-group col-sm-6 col-md-6">
+                        <label for="subir_fotoT">Ingresar INE trasera</label><br>
+                        <input type="file" class="form-control-file options_imgs form-control" id="subir_fotoT" name="ineT" accept="image/*">
+                    </div>
+                </div>
+
+                {%with messages = get_flashed_messages()  %}
+                    <br/>
+                    {% if messages%}
+                        {% for message in messages %}
+                        <div class = "alert alert-warning alert-dismissible" role="alert">
+                            <strong>{{ message }}</strong>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+
+                        {% endfor %}
+                    {% endif %}
+
+                {% endwith %}
+                <div class="row">
+                    <div class="form-group col-sm-6 col-md-3">
+                        <button type="submit" class="btn btn-primary" id="botonCrear">Crear</button>
+                    </div>
+                    <div class="form-group col-sm-6 col-md-3">
+                        <a role="button" class="btn btn-secondary" href="{{url_for('modify_user')}}">Modificar usuarios</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!------------------------------------ SCRIPT ------------------------------------->
+
+<!---------------------------
+<script src="{{ url_for('static', filename='js/register-user.js') }}"></script>
+--------------->
+
+<!--------------------------------------------------------------------------------->
+
+{%endblock%}

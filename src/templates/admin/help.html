@@ -1,0 +1,40 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<!--Mostrar tabla con encuestas realizadas-->
+
+<div class="d-flex justify-content-center p-4">
+    <div class="card mb-3 w-100" style="max-width: 800px;">
+        <div class="card-body">
+            <div class="card-title mb-3">
+                <h3>
+                    Ayuda
+                    <small class="text-muted">- Sección de ayuda para entender funcionamiento</small>
+                </h3> 
+            </div>
+            <div class="shadow-sm p-3">
+                <p class="card-text">
+                    Para cualquier asistencia personalizada puede comunicarse con 
+                    el administrador o el equipo desarrollador.
+                    <br>
+                    <strong>Numero desarrollador: "+52 438 112 6867" </strong>
+                    <br><br>
+                    El uso de este software se simplifica en los siguientes pasos:
+                    <ol>
+                        <li>Crear encuesta: En la sección de encuestas</li>
+                        <li>Agregar preguntas</li>
+                        <li>Agregar encuestadores: En la sección de creación de usuario y posteriormente asignarle sus encuestas</li>
+                        <li>Realizar encuesta: En la aplicación móvil</li>
+                        <li>Ver resultados</li>
+                    </ol>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{%endblock%}

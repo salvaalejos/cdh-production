@@ -1,0 +1,211 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <h4 class="fw-bold py-3 mb-4">
+    <span class="text-muted fw-light">Ajustes de cuenta /</span> Cuenta
+  </h4>
+
+  <div class="row">
+    <div class="col-md-12">
+      <ul class="nav nav-pills flex-column flex-md-row mb-3">
+        <li class="nav-item">
+          <a class="nav-link active" href="javascript:void(0);"
+            ><i class="bx bx-user me-1"></i> Cuenta </a
+          >
+        </li>
+      </ul>
+      <div class="card mb-4">
+        <h5 class="card-header">Detalles del perfil</h5>
+        <!-- Account -->
+        <div class="card-body">
+          <form
+            id="formAccountSettings"
+            method="POST"
+            action="/account"
+            enctype="multipart/form-data"
+          >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" >
+          <input type="hidden" name="current_id" value="{{ current_user.id_user }}" >
+
+          <div class="d-flex align-items-start align-items-sm-center gap-4">
+            <img
+              src="../static/img/avatars/1.png"
+              alt="user-avatar"
+              class="d-block rounded"
+              height="100"
+              width="100"
+              id="uploadedAvatar"
+            />
+            <div class="button-wrapper">
+              <label
+                for="upload"
+                class="btn btn-primary me-2 mb-4"
+                tabindex="0"
+              >
+                <span class="d-none d-sm-block">Subir nueva foto</span>
+                <i class="bx bx-upload d-block d-sm-none"></i>
+                <input
+                  type="file"
+                  id="upload"
+                  class="account-file-input"
+                  hidden
+                  accept="image/*"
+                  name="profile_image"
+                />
+              </label>
+              <button
+                type="button"
+                class="btn btn-outline-secondary account-image-reset mb-4"
+                id="resetImage"
+              >
+                <i class="bx bx-reset d-block d-sm-none"></i>
+                <span class="d-none d-sm-block">Deshacer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <hr class="my-0" />
+        <div class="card-body">
+            <div class="row">
+              <div class="mb-3 col-md-6">
+                <label for="firstName" class="form-label"
+                  >Nombre completo: </label
+                >
+                <input
+                  class="form-control"
+                  type="text"
+                  id="name"
+                  name="name"
+                  value="{{ current_user.name }}"
+                  autofocus
+                />
+              </div>
+
+              <div class="mb-3 col-md-6">
+                <label for="username" class="form-label">Usuario</label>
+                <input
+                  class="form-control"
+                  type="text"
+                  id="username"
+                  name="username"
+                  value="{{ current_user.username }}"
+                  placeholder="username"
+                />
+              </div>
+
+
+              <div class="mb-3 col-md-6">
+                <label class="form-label" for="password"
+                  >Contraseña actual</label
+                >
+                <div class="input-group input-group-merge">
+                  <input
+                    type="password"
+                    id="current_password"
+                    name="current_password"
+                    class="form-control"
+                    placeholder="Ingrese contraseña"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="mb-3 col-md-6">
+                <label class="form-label" for="password"
+                  >Nueva contraseña</label
+                >
+                <div class="input-group input-group-merge">
+                  <input
+                    type="password"
+                    id="new_password"
+                    name="new_password"
+                    class="form-control"
+                    placeholder="Ingrese contraseña"
+                  />
+                </div>
+              </div>
+              <div class="mb-3 col-md-6">
+                <label class="form-label" for="password"
+                  >Confirme contraseña nueva</label
+                >
+                <div class="input-group input-group-merge">
+                  <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    class="form-control"
+                    placeholder="Confirme contraseña"
+                  />
+                </div>
+              </div>
+              {%with messages = get_flashed_messages()  %}
+                <br/>
+                {% if messages%}
+                {% for message in messages %}
+                <div class = "alert alert-primary alert-dismissible" role="alert">
+                    <strong>{{ message }}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+
+                {% endfor %}
+                {% endif %}
+
+              {% endwith %}
+
+            </div>
+            <div class="mt-2">
+              <button type="submit" class="btn btn-primary me-2">
+                Guardar cambios
+              </button>
+              <button type="reset" class="btn btn-outline-secondary">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+        <!-- /Account -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const uploadInput = document.getElementById('upload');
+    const resetButton = document.getElementById('resetImage');
+    const avatarImage = document.getElementById('uploadedAvatar');
+    const originalSrc = avatarImage.src;
+    let currentFile = null;
+
+    // Manejar cambio de imagen
+    uploadInput.addEventListener('change', function(e) {
+      if (e.target.files && e.target.files[0]) {
+        currentFile = e.target.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+          avatarImage.src = event.target.result;
+        };
+
+        reader.readAsDataURL(currentFile);
+      }
+    });
+
+    // Manejar botón de deshacer
+    resetButton.addEventListener('click', function() {
+      avatarImage.src = originalSrc;
+      uploadInput.value = '';
+      currentFile = null;
+    });
+  });
+
+  function reloadPage() {
+    window.location.reload();
+  }
+</script>
+
+{%endblock%}

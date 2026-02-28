@@ -1,0 +1,67 @@
+.cooming_soon{
+    padding: 50px;
+    margin: 50px;
+    text-align: center;
+}
+
+.register_form{
+    margin-top: 10px;
+}
+
+.register_form .form-group{
+    margin-bottom: 20px;
+}
+
+.tab_users{
+    margin-top: 30px;
+    text-align: center;
+}
+
+.tab_forms{
+    margin-top: 30px;
+    text-align: center;
+}
+
+
+.contenedor-tipo-pregunta{
+    font-size: large;
+    padding: 15px;
+}
+
+.tab_forms td{
+    font-size: small;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+
+.cont-main{
+    padding: 5px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+.cont-info{
+    padding: 10px;
+    margin-bottom: 20px;
+}
+.center_button{
+    text-align: center;
+}
+
+.reg_user_btn{
+    margin-right: 25px;
+}
+
+.modal_asignaciones{
+    height: 100px;
+}
+
+.img_encuestado{
+    max-width: 100px;
+    max-height: 100px;
+    width: auto;
+    height: auto;
+}

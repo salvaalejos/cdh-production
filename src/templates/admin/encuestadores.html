@@ -1,0 +1,252 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<!--Mostrar tabla con usuarios existentes-->
+
+<div class="container tab_users">
+
+    <!-- Filtros -->
+    <div class="row mb-3">
+        <form class="w-100" id="filterForm" method="get" action="{{ url_for('encuestadores') }}">
+            <div class="row g-2 align-items-end">
+                <!-- Campo Nombre -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byName" class="form-label mb-1">Buscar por nombre:</label>
+                    <input type="text" class="form-control" id="byName" name="byName" placeholder="Nombre encuestador" value="{{ by_name }}">
+                </div>
+
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <label for="byUser" class="form-label mb-1">Buscar por usuario:</label>
+                    <input type="text" class="form-control" id="byUser" name="byUser" placeholder="Usuario" value="{{ by_user }}">
+                </div>
+
+                <!-- Botón Buscar -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <button type="submit" class="btn btn-primary w-100 mt-3" id="filter_button">Buscar</button>
+                </div>
+                <!-- Botón limpiar filtros -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <a href="{{ url_for('encuestadores') }}" class="btn btn-outline-secondary w-100 mt-3">Limpiar filtros</a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+
+    <table class="table">
+        <thead>
+            <tr>
+            <th scope="col">#User</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Username</th>
+            <th scope="col">Tipo usuario</th>
+            <th scope="col">Fecha nacimiento</th>
+            <th scope="col">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {%if usuarios%}
+
+            {%for usuario in usuarios%}
+
+            <tr>
+                <td scope="row">{{usuario[0]}}</td>
+                <td><a href="{{url_for('asignaciones', id=usuario[0])}}">{{usuario[3]}}</a></td>
+                <td>{{usuario[1]}}</td>
+                <td>
+                    {%if usuario[4] == 2%}
+                    Invitado temporal
+                    {%endif%}
+                    {%if usuario[4] == 3%}
+                    Encuestador
+                    {%endif%}
+                </td>
+                <td>{{usuario[7]}}</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" id="btn-asign{{usuario[0]}}" data-bs-toggle="modal" data-bs-target="#modalAsign{{usuario[0]}}">
+                        Asignar encuesta
+                    </button>
+
+                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDelete{{usuario[0]}}" id="btn-delete{{usuario[0]}}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                        </svg>
+                    </button>
+                </td>
+            </tr>
+
+            <!----Modals---->
+            <div class="modal fade" id="modalAsign{{usuario[0]}}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="exampleModalLabel">Asignar a {{usuario[3]}}</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form action="/asignacion/{{usuario[0]}}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" >
+                            <div class="modal-body ">
+                                <h3>Encuestas activas: </h3>
+                                {%if encuestas%}
+                                <div class="overflow-auto modal_asignaciones mb-3">
+                                    <div class="form-group col-sm-12 col-md-12 ">
+                                        {%for encuesta in encuestas%}
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="selected_form" value="{{encuesta[0]}}" id="encuesta{{encuesta[0]}}" required>
+                                                <label for="encuesta{{encuesta[0]}}" class="form-check-label">{{encuesta[1]}}
+                                                    {% for asignacion in asignaciones_creadas %}
+                                                        {% if usuario[0] == asignacion[2] and encuesta[0] == asignacion[1] and asignacion[5] == 1 %}
+                                                            <span class="text-primary">(Este usuario ya tiene una asignación para esta encuesta)</span>
+                                                            {% break %}
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </label>
+                                            </div>
+                                        {%endfor%}
+                                    </div>
+                                </div>
+                                
+                                <div class="row cont-info shadow-md">
+                                    <div class="form-group col-sm-6 col-md-6">
+                                        <label for="cant_mujeres{{usuario[0]}}">Cantidad mujeres</label>
+                                        <input type="name" class="form-control" id="cant_mujeres{{usuario[0]}}" name="cant_mujeres" placeholder="Para cuantas mujeres" required>
+                                    </div>
+                                    <div class="form-group col-sm-6 col-md-6">
+                                        <label for="cant_hombres{{usuario[0]}}">Cantidad hombres</label>
+                                        <input type="name" class="form-control" id="cant_hombres{{usuario[0]}}" name="cant_hombres" placeholder="Para cuantos hombres" required>
+                                    </div>
+                                </div>
+                                
+                                {%else%}
+                                <p>No hay encuestas</p>
+                                {%endif%}
+
+
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!---- Modal eliminar ---->
+            <div class="modal fade" id="modalDelete{{usuario[0]}}" tabindex="-1" aria-labelledby="ModalDelete" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" id="titleDelete{{usuario[0]}}">Seguro de eliminar a {{usuario[3]}}?</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <h5>
+                                Realizar esta acción no se puede deshacer y eliminara al usuario {{usuario[3]}}, sus asignaciones y las encuestas que haya realizado
+                            </h5>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <a type="button" class="btn btn-danger" href="{{url_for('delete', id=usuario[0])}}">Confirmar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                            
+            {%endfor%}
+            {%with messages = get_flashed_messages()  %}
+                                <br/>
+                {% if messages%}
+                    {% for message in messages %}
+                        <div class = "alert alert-warning alert-dismissible" role="alert">
+                            <strong>{{ message }}</strong>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+
+                    {% endfor %}
+                {% endif %}
+
+            {% endwith %}
+            {%else%}
+            <tr>
+                <td colspan="6" class="text-center">No hay encuestadores con esos criterios</td>
+            </tr>
+            {%endif%}
+        </tbody>
+    </table>
+
+    <!-- Paginación -->
+    {% if usuarios %}
+    <div class="row mt-3">
+        <div class="col text-center">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% set total_pages = (total // per_page) + (1 if total % per_page > 0 else 0) %}
+                    {% set delta = 2 %}
+                    {% set left = page - delta %}
+                    {% set right = page + delta %}
+
+                    {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('encuestadores', page=page-1, byName=by_name, byUser=by_user) }}">Anterior</a>
+                        </li>
+                    {% endif %}
+
+                    {% if left > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('encuestadores', page=1, byName=by_name, byUser=by_user) }}">1</a>
+                        </li>
+                        {% if left > 2 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endif %}
+
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p >= left and p <= right %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('encuestadores', page=p, byName=by_name, byUser=by_user) }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if right < total_pages %}
+                        {% if right < total_pages - 1 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('encuestadores', page=total_pages, byName=by_name, byUser=by_user) }}">{{ total_pages }}</a>
+                        </li>
+                    {% endif %}
+
+                    {% if page < total_pages %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('encuestadores', page=page+1, byName=by_name, byUser=by_user) }}">Siguiente</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+
+
+</div>
+
+<div class="container center_button">
+    <a class="btn btn-primary" href="{{url_for('register_user')}}" role="button">
+        Crear usuario
+    </a>
+    <a class="btn btn-warning" href="{{url_for('forms')}}" role="button">
+        Modificar encuestas
+    </a>
+</div>
+
+
+
+{%endblock%}
