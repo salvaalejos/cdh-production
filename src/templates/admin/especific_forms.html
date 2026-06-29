@@ -105,7 +105,7 @@
             <tbody>
                 {%for encuesta in encuestas%}
                 <tr>
-                    <td scope="row">{{encuesta[1]}}</td>
+                    <td scope="row">{{ (page - 1) * per_page + loop.index }}</td>
                     <td>{{encuesta[0]}}</td>
                     <td>{{encuesta[4]}}</td>
                     <td>{{encuesta[5]}}</td>

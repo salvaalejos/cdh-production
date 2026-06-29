@@ -60,7 +60,7 @@
                 {%for encuesta in encuestas%}
                 
                 <tr>
-                    <td scope="row">{{encuesta[0]}}</td>
+                    <td scope="row">{{ (page - 1) * per_page + loop.index }}</td>
                     <td class="form_description" scope="row">{{encuesta[2]}}</td>
                     <td scope="row">{{encuesta[3]}}</td>
                     <td scope="row">

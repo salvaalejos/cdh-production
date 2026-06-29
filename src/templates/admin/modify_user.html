@@ -63,7 +63,7 @@
             {%for usuario in usuarios%}
 
             <tr>
-                <td scope="row">{{usuario[0]}}</td>
+                <td scope="row">{{ (page - 1) * per_page + loop.index }}</td>
                 <td>{{usuario[3]}}</td>
                 <td>{{usuario[1]}}</td>
                 <td>

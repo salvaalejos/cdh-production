@@ -19,20 +19,25 @@
                 </div>
 
                 <!-- Campo Fecha Inicio -->
-                <div class="col-md-3 col-12 form-group mb-0">
+                <div class="col-md-2 col-12 form-group mb-0">
                     <label for="byDateStart" class="mb-1">Desde</label>
                     <input type="date" class="form-control" id="byDateStart" name="byDateStart" value="{{ by_start }}">
                 </div>
 
                 <!-- Campo Fecha Fin -->
-                <div class="col-md-3 col-12 form-group mb-0">
+                <div class="col-md-2 col-12 form-group mb-0">
                     <label for="byDateEnd" class="mb-1">Hasta</label>
                     <input type="date" class="form-control" id="byDateEnd" name="byDateEnd" value="{{ by_end or today }}">
                 </div>
 
                 <!-- Botón Buscar -->
-                <div class="col-md-3 col-12 form-group mb-0">
+                <div class="col-md-2 col-12 form-group mb-0">
                     <button type="submit" class="btn btn-primary w-100 mt-3" id="filter_button">Buscar</button>
+                </div>
+
+                <!-- Botón Limpiar filtros -->
+                <div class="col-md-3 col-12 form-group mb-0">
+                    <a href="{{ url_for('forms') }}" class="btn btn-outline-secondary w-100 mt-3">Limpiar filtros</a>
                 </div>
             </div>
         </form>
@@ -45,7 +50,7 @@
             <table class="table table-striped table-hover">
                 <thead class="table-light">
                     <tr>
-                        <th scope="col">#id_encuesta</th>
+                        <th scope="col">#</th>
                         <th scope="col">Titulo</th>
                         <th scope="col">Descripción</th>
                         <th scope="col">Fecha de creación</th>
@@ -57,25 +62,41 @@
                     {%if encuestas%}
                     {%for encuesta in encuestas%}
                     <tr>
-                        <td scope="row">{{encuesta[0]}}</td>
+                        <td scope="row">{{ (page - 1) * per_page + loop.index }}</td>
                         <td><a href="{{url_for('especific_forms', id=encuesta[0])}}">{{encuesta[1]}}</a></td>
                         <td class="form_description">{{encuesta[2]}}</td>
                         <td>{{encuesta[3]}}</td>
                         <td>
                             {%if encuesta[6]|int == 0%}
-                            Desactivada
+                            <span class="badge bg-danger">Desactivada</span>
                             {%endif%}
                             {%if encuesta[6]|int == 1%}
-                            Activa
+                            <span class="badge bg-success">Activa</span>
                             {%endif%}
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" id="btn-edit{{encuesta[0]}}" data-bs-toggle="modal" data-bs-target="#modal{{encuesta[0]}}">
+                            <!-- Vista previa -->
+                            <a class="btn btn-sm btn-outline-info" href="{{url_for('preview_form', id=encuesta[0])}}" title="Vista previa">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
+                                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                    <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                </svg>
+                            </a>
+                            <!-- Editar (duplicar + editar como nueva) -->
+                            <a class="btn btn-sm btn-outline-warning" href="{{url_for('edit_survey', id=encuesta[0])}}" title="Editar como copia">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                    <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                    <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                                </svg>
+                            </a>
+                            <!-- Editar metadata (modal) -->
+                            <button class="btn btn-sm btn-primary" id="btn-edit{{encuesta[0]}}" data-bs-toggle="modal" data-bs-target="#modal{{encuesta[0]}}" title="Editar datos">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
                                     <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
                                 </svg>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDelete{{encuesta[0]}}" id="btn-delete{{encuesta[0]}}">
+                            <!-- Eliminar -->
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDelete{{encuesta[0]}}" id="btn-delete{{encuesta[0]}}" title="Eliminar">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
                                     <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
                                 </svg>

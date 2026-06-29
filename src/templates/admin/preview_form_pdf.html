@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Encuesta - {{encuesta[1]}}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm 1.5cm;
+            @frame footer {
+                -pdf-frame-content: footerContent;
+                bottom: 0cm;
+                margin-left: 1.5cm;
+                margin-right: 1.5cm;
+                height: 1cm;
+            }
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            color: #1a1a1a;
+            line-height: 1.5;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Cabecera de la encuesta */
+        .header {
+            background-color: #1e40af;
+            color: white;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            -pdf-keep-with-next: true;
+        }
+        .header h1 {
+            font-size: 22px;
+            margin: 0 0 5px 0;
+            color: white;
+        }
+        .header p {
+            font-size: 12px;
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        /* Info general */
+        .info-section {
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            background-color: #f9fafb;
+        }
+        .info-grid {
+            width: 100%;
+        }
+        .info-grid td {
+            padding: 5px 10px 5px 0;
+            vertical-align: top;
+            width: 50%;
+        }
+        .info-label {
+            font-size: 9px;
+            font-weight: bold;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .info-value {
+            font-size: 12px;
+            color: #111827;
+        }
+        .badge-activa {
+            background-color: #059669;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .badge-inactiva {
+            background-color: #dc2626;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* Tarjeta de pregunta */
+        .pregunta-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #ffffff;
+            page-break-inside: avoid;
+        }
+        .pregunta-header {
+            background-color: #eef2ff;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 6px 6px 0 0;
+        }
+        .pregunta-number {
+            background-color: #4f46e5;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-right: 8px;
+        }
+        .pregunta-text {
+            font-size: 13px;
+            font-weight: bold;
+            color: #1e1b4b;
+        }
+        .pregunta-type {
+            font-size: 9px;
+            color: #6366f1;
+            font-weight: bold;
+            text-transform: uppercase;
+            float: right;
+            margin-top: 2px;
+        }
+        .pregunta-body {
+            padding: 12px 15px;
+        }
+
+        /* Opciones */
+        .opcion-item {
+            padding: 5px 0;
+            font-size: 11px;
+            color: #374151;
+        }
+        .opcion-circle {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #9ca3af;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .opcion-square {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #9ca3af;
+            border-radius: 2px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        /* Textarea placeholder for open questions */
+        .respuesta-abierta {
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 10px;
+            min-height: 40px;
+            background-color: #f9fafb;
+            color: #9ca3af;
+            font-size: 10px;
+            font-style: italic;
+        }
+
+        /* Tablas de matriz */
+        .matriz-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+        .matriz-table th,
+        .matriz-table td {
+            border: 1px solid #d1d5db;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        .matriz-table thead th {
+            background-color: #eef2ff;
+            color: #312e81;
+            font-weight: bold;
+            font-size: 9px;
+        }
+        .matriz-table tbody th {
+            text-align: left;
+            font-weight: normal;
+            color: #374151;
+            background-color: #f9fafb;
+        }
+
+        /* Footer */
+        .footer {
+            font-size: 8px;
+            color: #9ca3af;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 5px;
+        }
+
+        /* Imagen de opción */
+        .opcion-img {
+            max-height: 100px;
+            max-width: 200px;
+            margin-top: 5px;
+            margin-left: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabecera -->
+    <div class="header">
+        <h1>{{encuesta[1]}}</h1>
+        <p>{{encuesta[2]}}</p>
+    </div>
+
+    <!-- Información general -->
+    <div class="info-section">
+        <table class="info-grid">
+            <tr>
+                <td>
+                    <div class="info-label">Comunidad</div>
+                    <div class="info-value">{{encuesta[5]}}</div>
+                </td>
+                <td>
+                    <div class="info-label">Fecha de creación</div>
+                    <div class="info-value">{{encuesta[3]}}</div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="info-label">Estado</div>
+                    <div class="info-value">
+                        {% if encuesta[6]|int == 1 %}
+                        <span class="badge-activa">Activa</span>
+                        {% else %}
+                        <span class="badge-inactiva">Desactivada</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="info-label">Total de preguntas</div>
+                    <div class="info-value">{{ preguntas|length if preguntas else 0 }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Preguntas -->
+    {% if preguntas %}
+    {% for pregunta in preguntas %}
+    <div class="pregunta-card">
+        <div class="pregunta-header">
+            <span class="pregunta-number">{{loop.index}}</span>
+            <span class="pregunta-text">{{pregunta[2]}}</span>
+            <span class="pregunta-type">
+                {% if pregunta[3]|int == 1 %}Abierta
+                {% elif pregunta[3]|int == 2 %}Opción Única
+                {% elif pregunta[3]|int == 3 %}Opción Múltiple
+                {% elif pregunta[3]|int == 4 %}Matriz Única
+                {% elif pregunta[3]|int == 5 %}Matriz Múltiple
+                {% endif %}
+            </span>
+        </div>
+        <div class="pregunta-body">
+            {% if pregunta[3]|int == 1 %}
+            <div class="respuesta-abierta">Respuesta abierta del encuestado...</div>
+            {% endif %}
+
+            {% if pregunta[3]|int == 2 %}
+            {% for opcion in opciones %}
+                {% if opcion[1]|int == pregunta[0]|int %}
+                <div class="opcion-item">
+                    <span class="opcion-circle"></span> {{opcion[2]}}
+                </div>
+                {% if opcion[3] and opcion[3] != '0' and opcion[3] != 0 %}
+                <img src="data:image/jpeg;base64,{{opcion[3]}}" class="opcion-img">
+                {% endif %}
+                {% endif %}
+            {% endfor %}
+            {% endif %}
+
+            {% if pregunta[3]|int == 3 %}
+            {% for opcion in opciones %}
+                {% if opcion[1]|int == pregunta[0]|int %}
+                <div class="opcion-item">
+                    <span class="opcion-square"></span> {{opcion[2]}}
+                </div>
+                {% if opcion[3] and opcion[3] != '0' and opcion[3] != 0 %}
+                <img src="data:image/jpeg;base64,{{opcion[3]}}" class="opcion-img">
+                {% endif %}
+                {% endif %}
+            {% endfor %}
+            {% endif %}
+
+            {% if pregunta[3]|int == 4 %}
+            <table class="matriz-table">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;"></th>
+                        {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                        <th>{{ subopcion[2] }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for opcion in opciones if opcion[1]|int == pregunta[0]|int %}
+                    <tr>
+                        <th>{{ opcion[2] }}</th>
+                        {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                        <td><span class="opcion-circle"></span></td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if pregunta[3]|int == 5 %}
+            <table class="matriz-table">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;"></th>
+                        {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                        <th>{{ subopcion[2] }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for opcion in opciones if opcion[1]|int == pregunta[0]|int %}
+                    <tr>
+                        <th>{{ opcion[2] }}</th>
+                        {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                        <td><span class="opcion-square"></span></td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="color: #6b7280; font-style: italic;">Esta encuesta no tiene preguntas.</p>
+    {% endif %}
+
+    <!-- Footer -->
+    <div id="footerContent">
+        <div class="footer">
+            Caballo de Hierro — Encuesta: {{encuesta[1]}} | Generado el {{encuesta[3]}}
+        </div>
+    </div>
+</body>
+</html>

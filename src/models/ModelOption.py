@@ -98,5 +98,14 @@ class ModelOption():
         except Exception as ex:
             raise Exception(ex)
 
+    @classmethod
+    def deleteSubOptionsByQuestion(cls, db, id_pregunta):
+        try:
+            cursor = db.connection.cursor()
+            delete = """DELETE FROM subopciones WHERE id_pregunta = %s"""
+            cursor.execute(delete, (id_pregunta,))
+            db.connection.commit()
+        except Exception as ex:
+            raise Exception(ex)
 
 

@@ -22,29 +22,37 @@
             <div class="create-survey-card dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
 
                 <!-- Cabecera del formulario -->
-                <div class="p-6 md:p-8 border-b border-gray-200 dark:border-gray-700">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Crear nueva encuesta</h1>
-                    <p class="mt-2 text-gray-500 dark:text-gray-400">Completa la información general y añade las preguntas.</p>
+                <div class="p-6 md:p-8" style="border-bottom: 1px solid #374151;">
+                    <h1 class="text-2xl sm:text-3xl font-bold" style="color: #f3f4f6;">
+                        {% if encuesta_data is defined and encuesta_data %}Editar encuesta (se creará como nueva){% else %}Crear nueva encuesta{% endif %}
+                    </h1>
+                    <p class="mt-2" style="color: #9ca3af;">
+                        {% if encuesta_data is defined and encuesta_data %}
+                        Modifica la información y preguntas. Al guardar se creará una nueva encuesta sin afectar la original.
+                        {% else %}
+                        Completa la información general y añade las preguntas.
+                        {% endif %}
+                    </p>
                 </div>
 
                 <!-- Sección de Información General -->
                 <div class="p-6 md:p-8">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label for="titulo" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Título de la encuesta</label>
-                            <input type="text" id="titulo" name="titulo" placeholder="Ej: Satisfacción del Cliente Q3" class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <label for="titulo" class="block text-sm font-medium mb-1" style="color: #d1d5db;">Título de la encuesta</label>
+                            <input type="text" id="titulo" name="titulo" placeholder="Ej: Satisfacción del Cliente Q3" class="w-full rounded-lg shadow-sm" style="background:#374151; border:1px solid #4b5563; color:#f3f4f6; padding:8px 12px;" required>
                         </div>
                         <div>
-                            <label for="comunidad" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Comunidad</label>
-                            <input type="text" id="comunidad" name="comunidad" placeholder="Ej: Morelia" class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <label for="comunidad" class="block text-sm font-medium mb-1" style="color: #d1d5db;">Comunidad</label>
+                            <input type="text" id="comunidad" name="comunidad" placeholder="Ej: Morelia" class="w-full rounded-lg shadow-sm" style="background:#374151; border:1px solid #4b5563; color:#f3f4f6; padding:8px 12px;" required>
                         </div>
                         <div class="md:col-span-2">
-                            <label for="descripcion" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Descripción</label>
-                            <textarea id="descripcion" name="descripcion" rows="3" placeholder="Breve descripción del objetivo de la encuesta." class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            <label for="descripcion" class="block text-sm font-medium mb-1" style="color: #d1d5db;">Descripción</label>
+                            <textarea id="descripcion" name="descripcion" rows="3" placeholder="Breve descripción del objetivo de la encuesta." class="w-full rounded-lg shadow-sm" style="background:#374151; border:1px solid #4b5563; color:#f3f4f6; padding:8px 12px;"></textarea>
                         </div>
                         <div>
-                            <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Estado inicial</label>
-                            <select id="status" name="status" class="w-full bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required>
+                            <label for="status" class="block text-sm font-medium mb-1" style="color: #d1d5db;">Estado inicial</label>
+                            <select id="status" name="status" class="w-full rounded-lg shadow-sm" style="background:#374151; border:1px solid #4b5563; color:#f3f4f6; padding:8px 12px;" required>
                                 <option value="" disabled selected>Selecciona un estado</option>
                                 <option value="1">Activa</option>
                                 <option value="0">Inactiva</option>
@@ -80,12 +88,22 @@
                         Añadir Pregunta
                     </button>
                     <button type="submit" id="enviarEncuesta" class="w-full sm:w-auto px-8 py-3 text-sm font-bold text-white bg-green-600 hover:bg-green-700 rounded-lg shadow-md transition-transform transform hover:scale-105">
-                        Crear Encuesta
+                        {% if encuesta_data is defined and encuesta_data %}Crear como nueva encuesta{% else %}Crear Encuesta{% endif %}
                     </button>
                 </div>
             </div>
         </form>
     </div>
+
+<!-- SortableJS para drag & drop -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
+<!-- Datos pre-cargados (si estamos editando) -->
+{% if encuesta_data is defined and encuesta_data %}
+<script>
+    window.encuestaDataPreload = {{ encuesta_data|safe }};
+</script>
+{% endif %}
 
 <script type="module" src="{{ url_for('static', filename='js/create-forms-demo.js') }}"></script>
 {% endblock %}

@@ -1,0 +1,392 @@
+{% if current_user.user_type == 2 %}
+{% extends './layoutGuest.html' %}
+{% else %}
+{%extends './layoutAdmin.html'%}
+{% endif %}
+
+{%block content%}
+<style>
+    /* Estilos específicos para preview - evitar conflictos con tema oscuro */
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .preview-header h2 {
+        margin: 0;
+        color: #e5e7eb;
+        font-size: 1.4rem;
+    }
+    .preview-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    .btn-pdf {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background-color: #dc2626;
+        color: #fff !important;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 0.2s;
+    }
+    .btn-pdf:hover {
+        background-color: #b91c1c;
+        color: #fff !important;
+    }
+    .btn-volver {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background-color: #374151;
+        color: #d1d5db !important;
+        border: 1px solid #4b5563;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color 0.2s;
+    }
+    .btn-volver:hover {
+        background-color: #4b5563;
+        color: #f3f4f6 !important;
+    }
+
+    /* Info card */
+    .preview-info-card {
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .preview-info-card .info-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    .preview-info-card .info-item {
+        flex: 1;
+        min-width: 200px;
+    }
+    .preview-info-card .info-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    .preview-info-card .info-value {
+        font-size: 14px;
+        color: #f3f4f6;
+    }
+
+    /* Question card */
+    .preview-question-card {
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+    .preview-q-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #374151;
+    }
+    .preview-q-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: #4f46e5;
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-right: 12px;
+    }
+    .preview-q-text {
+        font-size: 15px;
+        font-weight: 600;
+        color: #f3f4f6;
+        flex: 1;
+    }
+    .preview-q-badge {
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        margin-left: 10px;
+    }
+    .badge-abierta { background: #0891b2; color: #fff; }
+    .badge-unica { background: #4f46e5; color: #fff; }
+    .badge-multiple { background: #d97706; color: #fff; }
+    .badge-matriz { background: #6b7280; color: #fff; }
+
+    /* Options */
+    .preview-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 0;
+        color: #d1d5db;
+        font-size: 14px;
+    }
+    .preview-option-indicator {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #6b7280;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    .indicator-radio { border-radius: 50%; }
+    .indicator-checkbox { border-radius: 3px; }
+
+    .preview-option-img {
+        max-height: 120px;
+        max-width: 200px;
+        border-radius: 6px;
+        border: 1px solid #374151;
+        margin: 6px 0 0 26px;
+    }
+
+    .preview-textarea-placeholder {
+        background: #111827;
+        border: 1px dashed #4b5563;
+        border-radius: 6px;
+        padding: 12px;
+        color: #6b7280;
+        font-style: italic;
+        font-size: 13px;
+    }
+
+    /* Matrix table */
+    .preview-matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .preview-matrix-table th,
+    .preview-matrix-table td {
+        border: 1px solid #374151;
+        padding: 8px 10px;
+        text-align: center;
+        color: #d1d5db;
+    }
+    .preview-matrix-table thead th {
+        background: #111827;
+        color: #a5b4fc;
+        font-weight: 600;
+        font-size: 12px;
+    }
+    .preview-matrix-table tbody th {
+        text-align: left;
+        background: #1a2332;
+        color: #e5e7eb;
+        font-weight: normal;
+    }
+
+    /* Bottom actions */
+    .preview-bottom-actions {
+        display: flex;
+        gap: 12px;
+        padding: 16px 0;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="container register_form">
+    <div class="row">
+        <div class="col">
+            <!-- Header -->
+            <div class="preview-header">
+                <h2><i class="bi bi-eye me-2"></i>Vista previa de encuesta</h2>
+                <div class="preview-actions">
+                    <a href="{{url_for('preview_form_pdf', id=encuesta[0])}}" class="btn-pdf" target="_blank">
+                        <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+                    </a>
+                    <a href="{{url_for('forms')}}" class="btn-volver">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info general -->
+            <div class="preview-info-card">
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">Título</div>
+                        <div class="info-value">{{encuesta[1]}}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Descripción</div>
+                        <div class="info-value">{{encuesta[2]}}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Comunidad</div>
+                        <div class="info-value">{{encuesta[5]}}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Estado</div>
+                        <div class="info-value">
+                            {%if encuesta[6]|int == 1%}
+                            <span style="color:#34d399;">● Activa</span>
+                            {%else%}
+                            <span style="color:#f87171;">● Desactivada</span>
+                            {%endif%}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Fecha</div>
+                        <div class="info-value">{{encuesta[3]}}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preguntas -->
+            {%if preguntas%}
+            {%for pregunta in preguntas%}
+            <div class="preview-question-card">
+                <div class="preview-q-header">
+                    <div style="display:flex; align-items:flex-start;">
+                        <span class="preview-q-number">{{loop.index}}</span>
+                        <span class="preview-q-text">{{pregunta[2]}}</span>
+                    </div>
+                    {% if pregunta[3]|int == 1 %}
+                    <span class="preview-q-badge badge-abierta">Abierta</span>
+                    {% elif pregunta[3]|int == 2 %}
+                    <span class="preview-q-badge badge-unica">Opción Única</span>
+                    {% elif pregunta[3]|int == 3 %}
+                    <span class="preview-q-badge badge-multiple">Opción Múltiple</span>
+                    {% elif pregunta[3]|int == 4 %}
+                    <span class="preview-q-badge badge-matriz">Matriz Única</span>
+                    {% elif pregunta[3]|int == 5 %}
+                    <span class="preview-q-badge badge-matriz">Matriz Múltiple</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    {% if pregunta[3]|int == 1 %}
+                    <div class="preview-textarea-placeholder">Respuesta abierta del encuestado...</div>
+                    {% endif %}
+
+                    {% if pregunta[3]|int == 2 %}
+                    {% for opcion in opciones %}
+                        {% if opcion[1]|int == pregunta[0]|int %}
+                        <div class="preview-option">
+                            <div class="preview-option-indicator indicator-radio"></div>
+                            <span>{{opcion[2]}}</span>
+                        </div>
+                        {% if opcion[3] and opcion[3] != '0' and opcion[3] != 0 %}
+                        <img src="data:image/jpeg;base64,{{opcion[3]}}" alt="Imagen opción" class="preview-option-img">
+                        {% endif %}
+                        {%endif%}
+                    {%endfor%}
+                    {% endif %}
+
+                    {% if pregunta[3]|int == 3 %}
+                    {% for opcion in opciones %}
+                        {% if opcion[1]|int == pregunta[0]|int %}
+                        <div class="preview-option">
+                            <div class="preview-option-indicator indicator-checkbox"></div>
+                            <span>{{opcion[2]}}</span>
+                        </div>
+                        {% if opcion[3] and opcion[3] != '0' and opcion[3] != 0 %}
+                        <img src="data:image/jpeg;base64,{{opcion[3]}}" alt="Imagen opción" class="preview-option-img">
+                        {% endif %}
+                        {%endif%}
+                    {%endfor%}
+                    {% endif %}
+
+                    {% if pregunta[3]|int == 4 %}
+                    <div class="table-responsive">
+                        <table class="preview-matrix-table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                        <th>{{ subopcion[2] }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for opcion in opciones if opcion[1]|int == pregunta[0]|int %}
+                                    <tr>
+                                        <th>{{ opcion[2] }}</th>
+                                        {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                            <td><div class="preview-option-indicator indicator-radio" style="margin:auto;"></div></td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    {% if pregunta[3]|int == 5 %}
+                    <div class="table-responsive">
+                        <table class="preview-matrix-table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                        <th>{{ subopcion[2] }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for opcion in opciones if opcion[1]|int == pregunta[0]|int %}
+                                    <tr>
+                                        <th>{{ opcion[2] }}</th>
+                                        {% for subopcion in subopciones if subopcion[1]|int == pregunta[0]|int %}
+                                            <td><div class="preview-option-indicator indicator-checkbox" style="margin:auto;"></div></td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {%endfor%}
+            {%else%}
+            <div style="background:#1f2937; border:1px solid #374151; border-radius:10px; padding:20px; color:#9ca3af; text-align:center;">
+                Esta encuesta no tiene preguntas.
+            </div>
+            {%endif%}
+
+            <!-- Bottom actions -->
+            <div class="preview-bottom-actions">
+                <a href="{{url_for('preview_form_pdf', id=encuesta[0])}}" class="btn-pdf" target="_blank">
+                    <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+                </a>
+                <a href="{{url_for('forms')}}" class="btn-volver">
+                    <i class="bi bi-arrow-left"></i> Volver a encuestas
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{%endblock%}

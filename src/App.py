@@ -37,7 +37,7 @@ print(sys.executable)
 
 app = Flask(__name__)
 app.jinja_env.add_extension(loopcontrols)
-app.config.from_object(config['production'])  # Cambia 'development' a 'production' para producción
+app.config.from_object(config['development'])  # Cambia 'development' a 'production' para producción
 csrf = CSRFProtect()
 csrf.init_app(app)
 db = MySQL(app)
@@ -245,7 +245,7 @@ def forms():
                            by_end=by_end)
 
 
-"""
+
 @app.route('/create_form', methods=['GET', 'POST']) #  Muestra y procesa el formulario para crear una nueva encuesta.
 @login_required
 def create_form():
@@ -265,113 +265,59 @@ def create_form():
     cant_preguntas = ModelQuestion.returnCantQuestions(db)
     if request.method == 'POST':
         try:
-            data = request.get_json()
-            titulo = data['titulo']
-            descripcion = data['descripcion']
-            comunidad = data['comunidad']
-            status = data['status']
+            if request.is_json:
+                data = request.get_json()
+            else:
+                data = json.loads(request.form['jsonEncuesta'])
+            titulo = data.get('titulo')
+            descripcion = data.get('descripcion')
+            comunidad = data.get('comunidad')
+            status = data.get('status')
+            preguntas = data.get('preguntas')
 
-            preguntas = data['preguntas']
             encuesta = Form(0, titulo, descripcion, fecha, hora, comunidad, status)
-
-            # Procesar y almacenar la encuesta
             if ModelForm.createForm(db, encuesta):
                 id_encuesta = ModelForm.returnID(db, encuesta)
-                for pregunta in preguntas:
-                    pregunta_texto = pregunta['pregunta']
-                    tipo = pregunta['tipo']
-                    opciones = pregunta['opciones']
-                    if tipo == 'abierta':
-                        question = Question(0, id_encuesta, pregunta_texto, 1)
-                    elif tipo == 'multiple':
-                        question = Question(0, id_encuesta, pregunta_texto, 3)
-                    elif tipo == 'casillas':
-                        question = Question(0, id_encuesta, pregunta_texto, 2)
-                    preguntaId = ModelQuestion.addQuestion(db, question)
 
-                    for opcion in opciones:
-                        imagen = opcion['imagen']
-                        txt_opcion = opcion['opcion']
+                for q in preguntas:
+                    qjson = QuestionJSON(q['_id'], q['_question'], q['_type'], q['_options'], q.get('_subOptions', []))
+                    tipo = qjson.type
+                    tipo_map = {
+                        'abierta': 1, 'unica': 2, 'multiple': 3,
+                        'matriz_unica': 4, 'matriz_multiple': 5
+                    }
+                    pregunta = Question(0, id_encuesta, qjson.question, tipo_map.get(tipo, 1))
+                    preguntaId = ModelQuestion.addQuestion(db, pregunta)
 
-                        if imagen != None:
-                            option = Option(0, preguntaId, txt_opcion, imagen)
+                    for option in qjson.options:
+                        imagenb64 = option.get('imagen', 0) or 0  # Si no existe 'imagen' o es falsy, usa 0
+
+                        if imagenb64 and isinstance(imagenb64, str):
+                            if imagenb64.startswith('data:image'):
+                                try:
+                                    pure_base64 = imagenb64.split(',', 1)[1]
+                                    imagenb64 = pure_base64 if pure_base64 else 0
+                                except IndexError:
+                                    imagenb64 = 0  # Si el split falla, asignamos 0
+                            # Si no tiene prefijo pero es un string, lo dejamos tal cual
                         else:
-                            option = Option(0, preguntaId, txt_opcion, 0)
-                        ModelOption.addOption(db, option)
+                            imagenb64 = 0
 
-                # Devolver respuesta JSON
+                        opcion = Option(0, preguntaId, option['text_opcion'], imagenb64)
+                        ModelOption.addOption(db, opcion)
+
+                    for suboption in qjson.sub_options:
+                        subopcion = SubOption(0, preguntaId, suboption['text_opcion'])
+                        ModelOption.addSubOption(db, subopcion)
+
                 flash('Encuesta creada con éxito')
-                return jsonify({"message": "Encuesta creada con éxito"}), 200
+                return jsonify({"redirect": url_for('create_form')}), 200
             else:
-                # Devolver respuesta JSON en caso de error
+                flash('Algo ha ocurrido, intente de nuevo')
                 return jsonify({"error": "Algo ha ocurrido, intente de nuevo"}), 500
         except Exception as e:
             print(e)
             return jsonify({"error": "Error en el procesamiento de datos"}), 500
-
-    else:
-        return render_template('admin/create_form.html',cant_preguntas=cant_preguntas, active_page = active_page)
-
-"""
-
-
-@app.route('/create_form', methods=['GET', 'POST']) #  Muestra y procesa el formulario para crear una nueva encuesta.
-@login_required
-def create_form():
-
-    active_page = 'forms'
-    cant_preguntas = ModelQuestion.returnCantQuestions(db)
-    if request.method == 'POST':
-        if request.is_json:
-            data = request.get_json()
-        else:
-            data = json.loads(request.form['jsonEncuesta'])
-        titulo = data.get('titulo')
-        descripcion = data.get('descripcion')
-        comunidad = data.get('comunidad')
-        status = data.get('status')
-        preguntas = data.get('preguntas')
-
-        encuesta = Form(0, titulo, descripcion, fecha, hora, comunidad, status)
-        if ModelForm.createForm(db, encuesta):
-            id_encuesta = ModelForm.returnID(db, encuesta)
-
-            for q in preguntas:
-                qjson = QuestionJSON(q['_id'], q['_question'], q['_type'], q['_options'], q['_subOptions'])
-                tipo = qjson.type
-                tipo_map = {
-                    'abierta': 1, 'unica': 2, 'multiple': 3,
-                    'matriz_unica': 4, 'matriz_multiple': 5
-                }
-                pregunta = Question(0, id_encuesta, qjson.question, tipo_map.get(tipo, 1))
-                preguntaId = ModelQuestion.addQuestion(db, pregunta)
-
-                for option in qjson.options:
-                    imagenb64 = option.get('imagen', 0) or 0  # Si no existe 'imagen' o es falsy, usa 0
-
-                    if imagenb64 and isinstance(imagenb64, str):
-                        if imagenb64.startswith('data:image'):
-                            try:
-                                pure_base64 = imagenb64.split(',', 1)[1]
-                                imagenb64 = pure_base64 if pure_base64 else 0
-                            except IndexError:
-                                imagenb64 = 0  # Si el split falla, asignamos 0
-                        # Si no tiene prefijo pero es un string, lo dejamos tal cual
-                    else:
-                        imagenb64 = 0
-
-                    opcion = Option(0, preguntaId, option['text_opcion'], imagenb64)
-                    ModelOption.addOption(db, opcion)
-
-                for suboption in qjson.sub_options:
-                    subopcion = SubOption(0, preguntaId, suboption['text_opcion'])
-                    ModelOption.addSubOption(db, subopcion)
-
-            flash('Encuesta creada con éxito')
-            return jsonify({"redirect": url_for('create_form')}), 200
-        else:
-            flash('Algo ha ocurrido, intente de nuevo')
-            return jsonify({"error": "Algo ha ocurrido, intente de nuevo"}), 500
     else:
         return render_template('admin/create_form.html',cant_preguntas=cant_preguntas, active_page = active_page)
 
@@ -795,7 +741,7 @@ def delete_form(id):
     asignaciones_asociadas = ModelAsignacion.getByForm(db, id)
     encuestas_realizadas = ModelEncuestado.byForm(db,id)
     preguntas_asociadas = ModelQuestion.showQuestionsByForm(db, id)
-    if preguntas_asociadas: #Borra las preguntas de la encuesta, junto sus opciones
+    if preguntas_asociadas: #Borra las preguntas de la encuesta, junto sus opciones y subopciones
         for pregunta in preguntas_asociadas:
             id_pregunta = pregunta[0]
             opciones_pregunta= ModelOption.showOptionsByQuestion(db,id_pregunta)
@@ -803,6 +749,7 @@ def delete_form(id):
                 for opcion in opciones_pregunta:
                     id_opcion = opcion[0]
                     ModelOption.deleteOption(db,id_opcion)
+            ModelOption.deleteSubOptionsByQuestion(db, id_pregunta)
             ModelQuestion.deleteQuestion(db,id_pregunta)
     
     if encuestas_realizadas: #Borra las encuestas realizadas y sus respuestas
@@ -823,6 +770,346 @@ def delete_form(id):
     flash('Encuesta eliminada con exito')
     
     return redirect(url_for('forms'))
+
+@app.route('/preview_form/<string:id>')
+@login_required
+def preview_form(id):
+    active_page = 'forms'
+    encuesta = ModelForm.showFormByID(db, id)
+    if not encuesta:
+        flash('Encuesta no encontrada')
+        return redirect(url_for('forms'))
+    preguntas = ModelQuestion.showQuestionsByForm(db, id)
+    opciones = ModelOption.showOptions(db)
+    subopciones = ModelOption.showSubOptions(db)
+    return render_template('admin/preview_form.html',
+                           encuesta=encuesta,
+                           preguntas=preguntas,
+                           opciones=opciones,
+                           subopciones=subopciones,
+                           active_page=active_page)
+
+
+@app.route('/preview_form_pdf/<string:id>')
+@login_required
+def preview_form_pdf(id):
+    encuesta = ModelForm.showFormByID(db, id)
+    if not encuesta:
+        flash('Encuesta no encontrada')
+        return redirect(url_for('forms'))
+    preguntas = ModelQuestion.showQuestionsByForm(db, id)
+
+    try:
+        from fpdf import FPDF
+        from io import BytesIO
+        import base64
+        from PIL import Image
+
+        tipo_map = {1: 'Abierta', 2: 'Opción Única', 3: 'Opción Múltiple', 4: 'Matriz Única', 5: 'Matriz Múltiple'}
+
+        class EncuestaPDF(FPDF):
+            def header(self):
+                # 1. Espacio reservado para el logo horizontal
+                # Descomenta la siguiente línea y ajusta la ruta/dimensiones cuando tengas el archivo de tu logo listo:
+                self.image('static/img/favicon/HORIZONTAL.png', x=10, y=10, w=60)
+
+                # Bajamos el cursor para dejar libre el espacio del logo superior
+                self.set_y(35)
+
+                # 2. Nombre de la encuesta
+                self.set_font('Helvetica', 'B', 18)
+                self.set_text_color(75, 85, 99)  # Gris oscuro
+                self.cell(0, 8, encuesta[1], ln=True, align='C')
+
+                # 3. Descripción de la encuesta
+                self.set_font('Helvetica', '', 10)
+                self.set_text_color(107, 114, 128)  # Gris medio
+                self.cell(0, 6, str(encuesta[2] or ''), ln=True, align='C')
+
+                # 4. Margen amplio entre el header y el resto del contenido
+                self.ln(15)
+
+            def footer(self):
+                self.set_y(-15)
+                self.set_font('Helvetica', 'I', 7)
+                self.set_text_color(150, 150, 150)
+                self.cell(0, 10, f'Caballo de Hierro - Encuesta: {encuesta[1]} | Pag. {self.page_no()}/{{nb}}',
+                          align='C')
+
+        pdf = EncuestaPDF()
+        pdf.alias_nb_pages()
+        pdf.set_auto_page_break(auto=True, margin=20)
+        pdf.add_page()
+
+        # --- Info general ---
+        pdf.set_fill_color(249, 250, 251)  # Gris muy claro
+        pdf.set_draw_color(209, 213, 219)  # Borde gris
+        y_start = pdf.get_y()
+        pdf.rect(10, y_start, 190, 28, 'FD')
+
+        pdf.set_xy(15, y_start + 3)
+        pdf.set_font('Helvetica', 'B', 7)
+        pdf.set_text_color(107, 114, 128)
+        pdf.cell(90, 4, 'COMUNIDAD', ln=False)
+        pdf.cell(90, 4, 'FECHA DE CREACIÓN', ln=True)
+        pdf.set_x(15)
+        pdf.set_font('Helvetica', '', 11)
+        pdf.set_text_color(75, 85, 99)  # Gris oscuro
+        pdf.cell(90, 5, str(encuesta[5] or ''), ln=False)
+        pdf.cell(90, 5, str(encuesta[3] or ''), ln=True)
+
+        pdf.set_x(15)
+        pdf.set_font('Helvetica', 'B', 7)
+        pdf.set_text_color(107, 114, 128)
+        pdf.cell(90, 4, 'ESTADO', ln=True)
+        pdf.set_x(15)
+        pdf.set_font('Helvetica', 'B', 10)
+        if int(encuesta[6]) == 1:
+            pdf.set_text_color(5, 150, 105)  # Verde activo
+            pdf.cell(30, 5, 'Activa', ln=True)
+        else:
+            pdf.set_text_color(220, 38, 38)  # Rojo desactivada
+            pdf.cell(30, 5, 'Desactivada', ln=True)
+
+        pdf.set_y(y_start + 35)  # Un poco más de espacio antes de las preguntas
+
+        # --- Preguntas ---
+        if preguntas:
+            for idx, pregunta in enumerate(preguntas):
+                id_pregunta = pregunta[0]
+                tipo_num = int(pregunta[3])
+                tipo_text = tipo_map.get(tipo_num, 'Desconocido')
+
+                # Obtener opciones y subopciones por pregunta
+                opciones_p = ModelOption.showOptionsByQuestion(db, id_pregunta)
+                subopciones_p = ModelOption.showSubOptionsByQuestion(db, id_pregunta)
+
+                # Verificar espacio suficiente
+                needed = 30 + len(opciones_p) * 8
+                if pdf.get_y() + needed > 270:
+                    pdf.add_page()
+
+                # Fondo de cabecera de pregunta (Azul claro de la paleta)
+                y_q = pdf.get_y()
+                pdf.set_fill_color(240, 249, 255)  # Azul claro
+                pdf.set_draw_color(186, 230, 253)  # Borde azul claro
+                pdf.rect(10, y_q, 190, 10, 'FD')
+
+                # Número de pregunta (Acento Naranja)
+                pdf.set_xy(13, y_q + 1.5)
+                pdf.set_fill_color(249, 115, 22)  # Naranja
+                pdf.set_text_color(255, 255, 255)  # Texto blanco
+                pdf.set_font('Helvetica', 'B', 8)
+                pdf.cell(7, 7, str(idx + 1), align='C', fill=True)
+
+                # Texto de pregunta
+                pdf.set_xy(23, y_q + 2)
+                pdf.set_font('Helvetica', 'B', 11)
+                pdf.set_text_color(55, 65, 81)  # Gris oscuro para legibilidad
+                max_w = 145
+                pregunta_text = str(pregunta[2] or '')
+                pdf.cell(max_w, 6, pregunta_text[:80] + ('...' if len(pregunta_text) > 80 else ''), ln=False)
+
+                # Badge de tipo
+                pdf.set_xy(170, y_q + 2.5)
+                pdf.set_font('Helvetica', '', 7)
+                pdf.set_text_color(156, 163, 175)  # Gris neutro
+                pdf.cell(28, 5, tipo_text, align='R')
+
+                pdf.set_y(y_q + 12)
+
+                # --- Cuerpo por tipo ---
+                if tipo_num == 1:
+                    # Abierta
+                    pdf.set_x(15)
+                    pdf.set_fill_color(249, 250, 251)
+                    pdf.set_draw_color(209, 213, 219)
+                    pdf.set_font('Helvetica', 'I', 9)
+                    pdf.set_text_color(156, 163, 175)
+                    pdf.cell(180, 10, 'Respuesta abierta del encuestado...', border=1, ln=True, fill=True)
+
+                elif tipo_num in (2, 3):
+                    # Opciones (radio o checkbox)
+                    for op in opciones_p:
+                        pdf.set_x(15)
+                        pdf.set_font('Helvetica', '', 10)
+                        pdf.set_text_color(75, 85, 99)
+
+                        # Indicador visual
+                        y_opt = pdf.get_y()
+                        pdf.set_draw_color(156, 163, 175)  # Borde gris
+                        if tipo_num == 2:
+                            pdf.ellipse(16, y_opt + 1, 4, 4)  # Circulo para radio
+                        else:
+                            pdf.rect(16, y_opt + 1, 4, 4)  # Cuadrado para checkbox
+                        pdf.set_x(23)
+                        pdf.cell(170, 6, str(op[2] or ''), ln=True)
+
+                        # Imagen de opción (con límite de tamaño)
+                        imagen_val = op[3]
+                        if imagen_val and imagen_val != '0' and imagen_val != 0:
+                            try:
+                                if isinstance(imagen_val, bytes):
+                                    img_data = imagen_val
+                                else:
+                                    clean_b64 = str(imagen_val)
+                                    if clean_b64.startswith('data:'):
+                                        clean_b64 = clean_b64.split(',', 1)[1]
+                                    img_data = base64.b64decode(clean_b64)
+
+                                img_buffer = BytesIO(img_data)
+                                pil_img = Image.open(img_buffer)
+
+                                # Limitar tamaño: max 50mm ancho, max 35mm alto
+                                img_w_px, img_h_px = pil_img.size
+                                max_w_mm = 50
+                                max_h_mm = 35
+                                ratio = min(max_w_mm / (img_w_px * 0.264583), max_h_mm / (img_h_px * 0.264583))
+                                w_mm = img_w_px * 0.264583 * min(ratio, 1)
+                                h_mm = img_h_px * 0.264583 * min(ratio, 1)
+
+                                if pdf.get_y() + h_mm + 5 > 270:
+                                    pdf.add_page()
+
+                                img_buffer.seek(0)
+                                pdf.set_x(25)
+                                pdf.image(img_buffer, x=25, w=w_mm, h=h_mm)
+                                pdf.ln(2)
+                            except Exception as img_err:
+                                print(f"Error procesando imagen: {img_err}")
+
+                elif tipo_num in (4, 5):
+                    # Matriz
+                    if opciones_p and subopciones_p:
+                        n_cols = len(subopciones_p)
+                        col_w = min(25, 160 / (n_cols + 1))
+                        row_h_w = 190 - (n_cols * col_w)
+
+                        # Header de la tabla
+                        pdf.set_font('Helvetica', 'B', 8)
+                        pdf.set_fill_color(240, 249, 255)  # Azul claro
+                        pdf.set_text_color(75, 85, 99)  # Gris oscuro
+                        pdf.set_x(10)
+                        pdf.cell(row_h_w, 7, '', border=1, fill=True)
+                        for sub in subopciones_p:
+                            sub_text = str(sub[2] or '')
+                            pdf.cell(col_w, 7, sub_text[:12], border=1, align='C', fill=True)
+                        pdf.ln()
+
+                        # Filas
+                        pdf.set_font('Helvetica', '', 9)
+                        pdf.set_text_color(75, 85, 99)
+                        for op in opciones_p:
+                            if pdf.get_y() + 7 > 270:
+                                pdf.add_page()
+                            pdf.set_x(10)
+                            pdf.set_fill_color(249, 250, 251)
+                            op_text = str(op[2] or '')
+                            pdf.cell(row_h_w, 7, op_text[:30], border=1, fill=True)
+                            pdf.set_fill_color(255, 255, 255)
+                            for _ in subopciones_p:
+                                x_c = pdf.get_x()
+                                y_c = pdf.get_y()
+                                pdf.cell(col_w, 7, '', border=1, fill=True)
+                                # Dibujar indicador centrado
+                                pdf.set_draw_color(156, 163, 175)
+                                cx = x_c + col_w / 2 - 1.5
+                                cy = y_c + 2
+                                if tipo_num == 4:
+                                    pdf.ellipse(cx, cy, 3, 3)
+                                else:
+                                    pdf.rect(cx, cy, 3, 3)
+                            pdf.ln()
+
+                pdf.ln(6)  # Mayor espacio entre preguntas
+        else:
+            pdf.set_font('Helvetica', 'I', 10)
+            pdf.set_text_color(107, 114, 128)
+            pdf.cell(0, 10, 'Esta encuesta no tiene preguntas.', ln=True, align='C')
+
+        # Generar respuesta
+        pdf_output = bytes(pdf.output())
+        response = make_response(pdf_output)
+        response.headers['Content-Type'] = 'application/pdf'
+        response.headers['Content-Disposition'] = f'inline; filename=encuesta_{encuesta[1]}.pdf'
+        return response
+    except Exception as e:
+        print(f"Error generando PDF: {e}")
+        import traceback
+        traceback.print_exc()
+        flash('Error al generar el PDF.')
+        return redirect(url_for('preview_form', id=id))
+
+
+
+@app.route('/edit_survey/<string:id>')
+@login_required
+def edit_survey(id):
+    active_page = 'forms'
+    cant_preguntas = ModelQuestion.returnCantQuestions(db)
+    encuesta = ModelForm.showFormByID(db, id)
+    if not encuesta:
+        flash('Encuesta no encontrada')
+        return redirect(url_for('forms'))
+    
+    preguntas = ModelQuestion.showQuestionsByForm(db, id)
+    
+    # Construir estructura JSON para pre-cargar en el formulario
+    tipo_map_inv = {1: 'abierta', 2: 'unica', 3: 'multiple', 4: 'matriz_unica', 5: 'matriz_multiple'}
+    preguntas_json = []
+    if preguntas:
+        for pregunta in preguntas:
+            id_pregunta = pregunta[0]
+            tipo = tipo_map_inv.get(int(pregunta[3]), 'abierta')
+            
+            # Obtener opciones de esta pregunta (query directa, sin filtrado manual)
+            opciones_pregunta = []
+            opciones_db = ModelOption.showOptionsByQuestion(db, id_pregunta)
+            for op in opciones_db:
+                # Manejar imagen: puede ser bytes (BLOB), string, o 0
+                imagen_val = op[3]
+                if imagen_val and imagen_val != '0' and imagen_val != 0:
+                    if isinstance(imagen_val, bytes):
+                        imagen_val = imagen_val.decode('utf-8', errors='ignore')
+                    opciones_pregunta.append({
+                        'text_opcion': op[2],
+                        'imagen': imagen_val
+                    })
+                else:
+                    opciones_pregunta.append({
+                        'text_opcion': op[2],
+                        'imagen': 0
+                    })
+            
+            # Obtener subopciones de esta pregunta
+            subopciones_pregunta = []
+            subopciones_db = ModelOption.showSubOptionsByQuestion(db, id_pregunta)
+            for sub in subopciones_db:
+                subopciones_pregunta.append({
+                    'text_opcion': sub[2]
+                })
+            
+            preguntas_json.append({
+                '_id': f'pregunta_{id_pregunta}',
+                '_question': pregunta[2],
+                '_type': tipo,
+                '_options': opciones_pregunta,
+                '_subOptions': subopciones_pregunta
+            })
+    
+    encuesta_data = {
+        'titulo': encuesta[1],
+        'descripcion': encuesta[2],
+        'comunidad': encuesta[5],
+        'status': str(encuesta[6]),
+        'preguntas': preguntas_json
+    }
+    
+    return render_template('admin/create_form.html',
+                           cant_preguntas=cant_preguntas,
+                           active_page=active_page,
+                           encuesta_data=json.dumps(encuesta_data, ensure_ascii=False))
+
 
 @app.route('/logout') #  Cierra la sesión del usuario actual.
 def logout():

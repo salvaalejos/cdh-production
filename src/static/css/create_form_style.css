@@ -225,7 +225,54 @@ input[type='number'] {
 }
 
 .image-preview {
-    border: 1px solid #374151 !important; /* Borde gris oscuro */
+    border: 1px solid #374151 !important;
     border-radius: 0.5rem !important;
 }
 
+/* ========================================== */
+/* Estilos para Drag & Drop (SortableJS) */
+/* ========================================== */
+
+.drag-handle {
+    cursor: grab !important;
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+}
+
+.drag-handle:hover {
+    opacity: 1;
+}
+
+.drag-handle:active {
+    cursor: grabbing !important;
+}
+
+.sortable-ghost {
+    opacity: 0.3 !important;
+    border: 2px dashed #6366f1 !important;
+    background-color: rgba(99, 102, 241, 0.1) !important;
+}
+
+.sortable-chosen {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+    transform: scale(1.02);
+}
+
+.sortable-drag {
+    opacity: 0.9 !important;
+}
+
+/* ========================================== */
+/* Estilos para menú de opciones rápidas */
+/* ========================================== */
+
+.opciones-rapidas-menu,
+.opciones-rapidas-menu-cols {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.opciones-rapidas-menu button:hover,
+.opciones-rapidas-menu-cols button:hover {
+    background-color: #374151 !important;
+}
